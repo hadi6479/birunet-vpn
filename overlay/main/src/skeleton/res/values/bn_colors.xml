@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bn_bg">#05070D</color>
+    <color name="bn_bg2">#0A1224</color>
+    <color name="bn_card">#0F1A33</color>
+    <color name="bn_card_stroke">#1C2C52</color>
+    <color name="bn_blue">#1E7BFF</color>
+    <color name="bn_blue_light">#4FA3FF</color>
+    <color name="bn_cyan">#00D1FF</color>
+    <color name="bn_green">#22D38A</color>
+    <color name="bn_orange">#FFB020</color>
+    <color name="bn_red">#FF4D6A</color>
+    <color name="bn_text">#FFFFFF</color>
+    <color name="bn_text2">#8EA0C4</color>
+</resources>

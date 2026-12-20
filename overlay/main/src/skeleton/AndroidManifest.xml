@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  BiruNet VPN - UI layer on top of ics-openvpn (skeleton flavor).
+  ics-openvpn: Copyright (c) 2012-2019 Arne Schwabe, GNU GPL v2.
+  -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:icon="@mipmap/bn_launcher"
+        android:roundIcon="@mipmap/bn_launcher"
+        android:label="@string/bn_app_name"
+        android:theme="@style/BiruNet"
+        android:networkSecurityConfig="@xml/bn_network_security"
+        tools:replace="android:icon,android:roundIcon,android:label,android:theme"
+        tools:ignore="AllowBackup,GoogleAppIndexingWarning">
+
+        <activity
+            android:name="com.birunet.vpn.activities.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:theme="@style/BiruNet">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="com.birunet.vpn.activities.CountryActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/BiruNet" />
+
+        <activity
+            android:name="com.birunet.vpn.activities.AppsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/BiruNet" />
+
+        <activity
+            android:exported="true"
+            android:name="de.blinkt.openvpn.activities.NotImplemented"
+            tools:ignore="ExportedActivity" />
+
+        <activity-alias
+            android:exported="true"
+            android:name="de.blinkt.openvpn.activities.LogWindow"
+            android:targetActivity="com.birunet.vpn.activities.MainActivity" />
+
+        <activity-alias
+            android:exported="true"
+            android:name="de.blinkt.openvpn.activities.Req"
+            android:targetActivity="de.blinkt.openvpn.activities.NotImplemented" />
+
+    </application>
+
+</manifest>

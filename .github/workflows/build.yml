@@ -1,0 +1,92 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # ics-openvpn (OpenVPN for Android) commit the app is built on
+  UPSTREAM_SHA: 406ca60e28a6a927064539c32f97a0b6839f8d3f
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout BiruNet VPN
+        uses: actions/checkout@v4
+
+      - name: Checkout OpenVPN engine (ics-openvpn)
+        run: |
+          git clone https://github.com/schwabe/ics-openvpn.git upstream
+          cd upstream
+          git checkout "$UPSTREAM_SHA"
+          git submodule update --init --jobs 4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: 25
+          distribution: temurin
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Apply BiruNet UI
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+        run: bash scripts/prepare.sh upstream
+
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx4096M" > ~/.gradle/gradle.properties
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$HOME/release.jks"
+            {
+              echo "keystoreO2File=$HOME/release.jks"
+              echo "keystoreO2Password=$KEYSTORE_PASSWORD"
+              echo "keystoreO2Alias=$KEY_ALIAS"
+              echo "keystoreO2AliasPassword=$KEY_PASSWORD"
+            } >> ~/.gradle/gradle.properties
+            echo "Using release keystore from secrets"
+          else
+            echo "icsopenvpnDebugSign=true" >> ~/.gradle/gradle.properties
+            echo "No keystore secret: using debug signing"
+          fi
+
+      - name: Build APK
+        working-directory: upstream
+        run: ./gradlew --no-daemon assembleSkeletonOvpn2Release
+
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          APK=$(find upstream/main/build/outputs/apk -name "*.apk" | head -n 1)
+          echo "Found: $APK"
+          cp "$APK" "out/BiruNet-VPN-1.0.${{ github.run_number }}.apk"
+          ls -la out
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BiruNet-VPN-apk
+          path: out/*.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: BiruNet VPN 1.0.${{ github.run_number }}
+          body: "APK dibina automatik. Muat turun fail .apk di bawah dan pasang di telefon Android."
+          files: out/*.apk
