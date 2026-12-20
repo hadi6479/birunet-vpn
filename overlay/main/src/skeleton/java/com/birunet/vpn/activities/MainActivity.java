@@ -5,6 +5,8 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.provider.Settings;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -23,6 +25,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.birunet.vpn.MockLocationService;
 import com.birunet.vpn.VpnGate;
 
 import org.json.JSONObject;
@@ -66,7 +69,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService bg = Executors.newCachedThreadPool();
 
-    private TextView status, timer, down, up, serverFlag, serverName, serverInfo, locFlag, locName, locIp, appsInfo;
+    private TextView status, timer, down, up, serverFlag, serverName, serverInfo, locFlag, locName, locIp, appsInfo, gpsInfo, gpsSwitch;
     private View connectBtn, halo;
     private ImageView power;
     private AnimatorSet pulse;
@@ -131,6 +134,9 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         locName = findViewById(R.id.bn_loc_name);
         locIp = findViewById(R.id.bn_loc_ip);
         appsInfo = findViewById(R.id.bn_apps_info);
+        gpsInfo = findViewById(R.id.bn_gps_info);
+        gpsSwitch = findViewById(R.id.bn_gps_switch);
+        findViewById(R.id.bn_gps_card).setOnClickListener(v -> toggleGps());
         connectBtn = findViewById(R.id.bn_connect);
         halo = findViewById(R.id.bn_halo);
         power = findViewById(R.id.bn_power);
@@ -155,6 +161,12 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         loadServers(false);
         refreshLocation(300);
         ui.post(tick);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateGpsUi();
     }
 
     @Override
@@ -500,6 +512,8 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
                 power.setAlpha(0.6f);
                 stopPulse();
                 prefs.edit().putLong("since", 0).apply();
+                MockLocationService.stop(this);
+                ui.postDelayed(this::updateGpsUi, 500);
                 timer.setText("00:00:00");
                 down.setText("0 KB/s");
                 up.setText("0 KB/s");
@@ -561,23 +575,96 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
                         locFlag.setText(VpnGate.flag(r[1]));
                         locName.setText(TextUtils.isEmpty(r[3]) ? r[2] : r[2] + ", " + r[3]);
                         locIp.setText("IP: " + r[0]);
+                        if (state == UiState.CONNECTED && !TextUtils.isEmpty(r[4])) {
+                            String place = TextUtils.isEmpty(r[3]) ? r[2] : r[3] + ", " + r[2];
+                            prefs.edit().putString("gps_lat", r[4]).putString("gps_lon", r[5])
+                                    .putString("gps_place", place).apply();
+                            applyGps();
+                        }
                     }
                 });
             });
         }, delay);
     }
 
-    /** @return {ip, countryCode, country, city} */
+    // ------------------------------------------------------------------ fake GPS
+
+    private void toggleGps() {
+        if (prefs.getBoolean("gps_on", false)) {
+            prefs.edit().putBoolean("gps_on", false).apply();
+            MockLocationService.stop(this);
+            ui.postDelayed(this::updateGpsUi, 400);
+            return;
+        }
+        if (!MockLocationService.canMock(this)) {
+            showMockHelp();
+            return;
+        }
+        prefs.edit().putBoolean("gps_on", true).apply();
+        applyGps();
+        updateGpsUi();
+    }
+
+    /** Starts fake GPS at the VPN server's location when enabled and connected. */
+    private void applyGps() {
+        if (!prefs.getBoolean("gps_on", false) || state != UiState.CONNECTED) return;
+        try {
+            double lat = Double.parseDouble(prefs.getString("gps_lat", ""));
+            double lon = Double.parseDouble(prefs.getString("gps_lon", ""));
+            if (!MockLocationService.canMock(this)) {
+                prefs.edit().putBoolean("gps_on", false).apply();
+                showMockHelp();
+            } else {
+                MockLocationService.start(this, lat, lon, prefs.getString("gps_place", ""));
+            }
+        } catch (Exception ignored) {
+        }
+        ui.postDelayed(this::updateGpsUi, 600);
+    }
+
+    private void updateGpsUi() {
+        boolean on = prefs.getBoolean("gps_on", false);
+        gpsSwitch.setText(on ? "HIDUP" : "MATI");
+        gpsSwitch.setBackgroundResource(on ? R.drawable.bn_pill : R.drawable.bn_input);
+        gpsSwitch.setTextColor(getColor(on ? R.color.bn_blue_light : R.color.bn_text2));
+        if (!on) gpsInfo.setText("Mati · GPS telefon tunjuk lokasi sebenar");
+        else if (MockLocationService.isRunning())
+            gpsInfo.setText("Aktif · GPS di " + prefs.getString("gps_place", ""));
+        else gpsInfo.setText("Hidup · akan aktif bila VPN bersambung");
+    }
+
+    private void showMockHelp() {
+        new AlertDialog.Builder(this)
+                .setTitle("Aktifkan GPS palsu")
+                .setMessage("Android hanya benarkan app yang dipilih sebagai \"Mock location app\".\n\n"
+                        + "1. Tetapan → Perihal telefon → tekan \"Nombor binaan\" (Build number) 7 kali untuk buka Developer Options.\n"
+                        + "2. Tetapan → Developer Options (Pilihan pembangun) → \"Select mock location app\" → pilih BiruNet VPN.\n"
+                        + "3. Kembali ke sini dan hidupkan semula GPS palsu.\n\n"
+                        + "Tip: matikan dan hidupkan semula Lokasi telefon jika app lain masih tunjuk lokasi lama.")
+                .setPositiveButton("Buka Developer Options", (d, w) -> {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
+                    } catch (Exception e) {
+                        startActivity(new Intent(Settings.ACTION_SETTINGS));
+                    }
+                })
+                .setNegativeButton("Tutup", null)
+                .show();
+    }
+
+    /** @return {ip, countryCode, country, city, latitude, longitude} */
     private static String[] lookupIp() {
         try {
             JSONObject j = new JSONObject(get("https://ipwho.is/"));
             if (j.optBoolean("success", false))
-                return new String[]{j.optString("ip"), j.optString("country_code"), j.optString("country"), j.optString("city")};
+                return new String[]{j.optString("ip"), j.optString("country_code"), j.optString("country"), j.optString("city"),
+                        j.optString("latitude"), j.optString("longitude")};
         } catch (Exception ignored) {
         }
         try {
             JSONObject j = new JSONObject(get("https://ipapi.co/json/"));
-            return new String[]{j.optString("ip"), j.optString("country_code"), j.optString("country_name"), j.optString("city")};
+            return new String[]{j.optString("ip"), j.optString("country_code"), j.optString("country_name"), j.optString("city"),
+                    j.optString("latitude"), j.optString("longitude")};
         } catch (Exception ignored) {
         }
         return null;
