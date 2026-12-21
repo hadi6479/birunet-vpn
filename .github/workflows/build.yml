@@ -52,7 +52,9 @@ jobs:
         run: |
           mkdir -p ~/.gradle
           echo "org.gradle.jvmargs=-Xmx4096M" > ~/.gradle/gradle.properties
-          if [ -n "$KEYSTORE_BASE64" ]; then
+          KEY_ALIAS="${KEY_ALIAS:-birunet}"
+          KEY_PASSWORD="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$HOME/release.jks"
             {
               echo "keystoreO2File=$HOME/release.jks"
