@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "tontonmy": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'PASTE_ADMIN_UID_HERE'"
+    },
+    "liveplayer": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'PASTE_ADMIN_UID_HERE'"
+    },
+    "ovix": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'PASTE_ADMIN_UID_HERE'"
+    },
+    "birunet": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'PASTE_ADMIN_UID_HERE'"
+    }
+  }
+}

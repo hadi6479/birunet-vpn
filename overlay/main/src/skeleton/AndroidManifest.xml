@@ -6,6 +6,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Not needed: per-app list uses <queries> below; no config file import -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION"
         tools:ignore="MockLocation,ProtectedPermissions" />
 
@@ -34,6 +45,21 @@
             android:name="com.birunet.vpn.activities.CountryActivity"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/BiruNet" />
+
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="__ADMOB_APP_ID__" />
+
+        <activity
+            android:name="com.birunet.vpn.activities.AdminActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/BiruNet" />
+
+        <activity
+            android:name="com.birunet.vpn.activities.LegalActivity"
+            android:exported="false"
             android:theme="@style/BiruNet" />
 
         <activity

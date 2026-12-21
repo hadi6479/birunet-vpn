@@ -38,6 +38,7 @@ jobs:
 
       - name: Apply BiruNet UI
         env:
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: 1.0.${{ github.run_number }}
         run: bash scripts/prepare.sh upstream
@@ -67,26 +68,28 @@ jobs:
 
       - name: Build APK
         working-directory: upstream
-        run: ./gradlew --no-daemon assembleSkeletonOvpn2Release
+        run: ./gradlew --no-daemon assembleSkeletonOvpn2Release bundleSkeletonOvpn2Release
 
       - name: Collect APK
         run: |
           mkdir -p out
           APK=$(find upstream/main/build/outputs/apk -name "*.apk" | head -n 1)
-          echo "Found: $APK"
+          AAB=$(find upstream/main/build/outputs/bundle -name "*.aab" | head -n 1)
+          echo "Found: $APK $AAB"
           cp "$APK" "out/BiruNet-VPN-1.0.${{ github.run_number }}.apk"
+          cp "$AAB" "out/BiruNet-VPN-1.0.${{ github.run_number }}-GooglePlay.aab"
           ls -la out
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: BiruNet-VPN-apk
-          path: out/*.apk
+          path: out/*
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: BiruNet VPN 1.0.${{ github.run_number }}
-          body: "APK dibina automatik. Muat turun fail .apk di bawah dan pasang di telefon Android."
-          files: out/*.apk
+          body: "APK untuk pasang terus di telefon; .aab untuk muat naik ke Google Play Console."
+          files: out/*

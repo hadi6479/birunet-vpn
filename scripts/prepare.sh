@@ -19,4 +19,18 @@ sed -i -E "0,/^( *)lint \{/s//\1lint {\n\1    abortOnError = false\n\1    checkR
 
 sed -i "/versionNameSuffix = \"-o2\"/d" "$G"
 
+# 3. Ads (AdMob + Meta) and Google consent SDK for the BiruNet UI only
+cat >> "$G" <<'DEPS'
+
+dependencies {
+    "skeletonImplementation"("com.google.android.gms:play-services-ads:23.6.0")
+    "skeletonImplementation"("com.facebook.android:audience-network-sdk:6.18.0")
+    "skeletonImplementation"("com.google.android.ump:user-messaging-platform:3.1.0")
+}
+DEPS
+
+# 4. AdMob App ID (Google test ID unless ADMOB_APP_ID is set)
+ADMOB_APP_ID="${ADMOB_APP_ID:-ca-app-pub-3940256099942544~3347511713}"
+sed -i "s#__ADMOB_APP_ID__#$ADMOB_APP_ID#" "$UP/main/src/skeleton/AndroidManifest.xml"
+
 grep -n "applicationId\|versionCode\|versionName\|abortOnError" "$G"

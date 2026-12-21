@@ -21,11 +21,18 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.text.TextUtils;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.net.Uri;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.birunet.vpn.Ads;
 import com.birunet.vpn.MockLocationService;
+import com.birunet.vpn.Remote;
+import com.google.android.ump.ConsentInformation;
+import com.google.android.ump.ConsentRequestParameters;
+import com.google.android.ump.UserMessagingPlatform;
 import com.birunet.vpn.VpnGate;
 
 import org.json.JSONObject;
@@ -73,6 +80,15 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
     private View connectBtn, halo;
     private ImageView power;
     private AnimatorSet pulse;
+    private FrameLayout adBanner;
+    private int titleTaps;
+    private long firstTap;
+    private boolean adsStarted;
+    private final Runnable remoteChanged = () -> {
+        Ads.apply(remoteAds());
+        if (adsStarted) Ads.banner(this, adBanner);
+        checkUpdateAndNotice();
+    };
 
     private SharedPreferences prefs;
     private static List<VpnGate.Server> servers = new ArrayList<>();
@@ -161,12 +177,222 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         loadServers(false);
         refreshLocation(300);
         ui.post(tick);
+
+        adBanner = findViewById(R.id.bn_ad_banner);
+        findViewById(R.id.bn_menu).setOnClickListener(v -> showMenu());
+        findViewById(R.id.bn_title_main).setOnClickListener(v -> {
+            long now = System.currentTimeMillis();
+            if (now - firstTap > 4000) {
+                firstTap = now;
+                titleTaps = 0;
+            }
+            if (++titleTaps >= 7) {
+                titleTaps = 0;
+                startActivity(new Intent(this, AdminActivity.class));
+            }
+        });
+        Ads.init(this);
+        Remote.addListener(remoteChanged);
+        Remote.refresh(this, 0, ok -> checkUpdateAndNotice());
+        if (prefs.getBoolean("disclosure_ok", false)) startConsent();
+        else showDisclosure();
+    }
+
+    private org.json.JSONObject remoteAds() {
+        org.json.JSONObject a = Remote.config(this).optJSONObject("ads");
+        return a != null ? a : new org.json.JSONObject();
+    }
+
+    // ------------------------------------------------------------------ disclosure, consent, menu
+
+    /** Prominent disclosure required by Google Play for apps using VpnService. */
+    private void showDisclosure() {
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        TextView t = new TextView(this);
+        int p = Math.round(20 * getResources().getDisplayMetrics().density);
+        t.setPadding(p, p / 2, p, 0);
+        t.setTextColor(getColor(R.color.bn_text));
+        t.setTextSize(14);
+        t.setText("BiruNet VPN menggunakan VpnService Android untuk membina terowong VPN yang DISULITKAN "
+                + "dari telefon anda ke server VPN pilihan anda, supaya laman web melihat IP dan negara server.\n\n"
+                + "• Server percuma disediakan oleh projek VPN Gate (Universiti Tsukuba, Jepun) dan sukarelawan — "
+                + "mereka menerima IP anda dan mungkin menyimpan log sambungan.\n"
+                + "• Kami TIDAK mengumpul, merekod atau menjual aktiviti pelayaran anda.\n"
+                + "• Semakan lokasi menghantar IP semasa ke ipwho.is untuk paparan negara.\n"
+                + "• App ini percuma dan memaparkan iklan (Google AdMob, Meta).\n\n"
+                + "This app uses Android VpnService to create an encrypted VPN tunnel to the server you choose. "
+                + "Free servers are run by the VPN Gate project and volunteers. We do not collect your browsing activity.\n\n"
+                + "Dengan menekan \"Setuju\", anda bersetuju dengan Dasar Privasi dan Terma Penggunaan.");
+        sv.addView(t);
+        android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this)
+                .setTitle("Sebelum mula / Before you start")
+                .setView(sv)
+                .setCancelable(false)
+                .setPositiveButton("Setuju", (d, w) -> {
+                    prefs.edit().putBoolean("disclosure_ok", true).apply();
+                    startConsent();
+                })
+                .setNegativeButton("Keluar", (d, w) -> finish())
+                .setNeutralButton("Dasar Privasi & Terma", null)
+                .create();
+        dlg.setOnShowListener(d -> dlg.getButton(android.app.AlertDialog.BUTTON_NEUTRAL)
+                .setOnClickListener(v -> LegalActivity.open(this, LegalActivity.PRIVACY)));
+        dlg.show();
+    }
+
+    /** Google UMP consent (GDPR) before any ad loads. */
+    private void startConsent() {
+        ConsentInformation ci = UserMessagingPlatform.getConsentInformation(this);
+        ci.requestConsentInfoUpdate(this, new ConsentRequestParameters.Builder().build(),
+                () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, err -> {
+                    if (ci.canRequestAds()) startAds();
+                }),
+                err -> {
+                    if (ci.canRequestAds()) startAds();
+                });
+        if (ci.canRequestAds()) startAds();
+    }
+
+    private void startAds() {
+        if (adsStarted || isFinishing()) return;
+        adsStarted = true;
+        Ads.allow();
+        Ads.banner(this, adBanner);
+        Ads.onLaunch(this);
+    }
+
+    private void showMenu() {
+        ConsentInformation ci = UserMessagingPlatform.getConsentInformation(this);
+        boolean privacyOpts = ci.getPrivacyOptionsRequirementStatus()
+                == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
+        List<String> items = new ArrayList<>();
+        items.add("Dasar Privasi");
+        items.add("Terma Penggunaan");
+        if (privacyOpts) items.add("Pilihan privasi (iklan)");
+        items.add("Kongsi app");
+        items.add("Nilai app di Google Play");
+        items.add("Hubungi kami");
+        items.add("Tentang");
+        new android.app.AlertDialog.Builder(this)
+                .setItems(items.toArray(new String[0]), (d, w) -> {
+                    String it = items.get(w);
+                    switch (it) {
+                        case "Dasar Privasi":
+                            LegalActivity.open(this, LegalActivity.PRIVACY);
+                            break;
+                        case "Terma Penggunaan":
+                            LegalActivity.open(this, LegalActivity.TERMS);
+                            break;
+                        case "Pilihan privasi (iklan)":
+                            UserMessagingPlatform.showPrivacyOptionsForm(this, e -> {
+                            });
+                            break;
+                        case "Kongsi app":
+                            Intent s = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                                    .putExtra(Intent.EXTRA_TEXT, "BiruNet VPN – VPN percuma banyak negara: https://play.google.com/store/apps/details?id=" + getPackageName());
+                            startActivity(Intent.createChooser(s, "Kongsi"));
+                            break;
+                        case "Nilai app di Google Play":
+                            openPlay();
+                            break;
+                        case "Hubungi kami":
+                            try {
+                                startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:appsxsoftdev@gmail.com"))
+                                        .putExtra(Intent.EXTRA_SUBJECT, "BiruNet VPN"));
+                            } catch (Exception ignored) {
+                            }
+                            break;
+                        default:
+                            showAbout();
+                    }
+                })
+                .show();
+    }
+
+    private void showAbout() {
+        String v = "";
+        try {
+            v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception ignored) {
+        }
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("BiruNet VPN " + v)
+                .setMessage("VPN percuma untuk tukar lokasi ke negara lain.\n\n"
+                        + "Server: projek akademik VPN Gate, Universiti Tsukuba (Jepun).\n"
+                        + "Enjin VPN: OpenVPN for Android (ics-openvpn), lesen GNU GPL v2.\n"
+                        + "Kod sumber: github.com/hadi6479/birunet-vpn")
+                .setPositiveButton("OK", null)
+                .show();
+    }
+
+    private void openPlay() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + getPackageName())));
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName())));
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private android.app.AlertDialog updateDlg;
+
+    private void checkUpdateAndNotice() {
+        if (isFinishing()) return;
+        org.json.JSONObject c = Remote.config(this);
+        org.json.JSONObject u = c.optJSONObject("update");
+        long code = 0;
+        try {
+            android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            code = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+        } catch (Exception ignored) {
+        }
+        if (u != null && u.optLong("latestCode", 0) > code && (updateDlg == null || !updateDlg.isShowing())) {
+            boolean force = u.optBoolean("force", false);
+            String url = u.optString("url");
+            if (!force && prefs.getLong("upd_skip", 0) == u.optLong("latestCode")) {
+                // user already dismissed this version
+            } else {
+                String msg = u.optString("message");
+                android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this)
+                        .setTitle("Versi baharu tersedia")
+                        .setMessage(TextUtils.isEmpty(msg) ? "Sila kemas kini BiruNet VPN untuk ciri dan server terbaik." : msg)
+                        .setCancelable(!force)
+                        .setPositiveButton("Kemas kini", null);
+                long latest = u.optLong("latestCode");
+                if (!force) b.setNegativeButton("Nanti", (d, w) -> prefs.edit().putLong("upd_skip", latest).apply());
+                updateDlg = b.create();
+                updateDlg.setOnShowListener(d -> updateDlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                    if (TextUtils.isEmpty(url)) openPlay();
+                    else try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                    } catch (Exception ignored) {
+                    }
+                    if (!force) updateDlg.dismiss();
+                }));
+                updateDlg.show();
+                return;
+            }
+        }
+        org.json.JSONObject n = c.optJSONObject("notice");
+        if (n != null && n.optBoolean("enabled") && n.optLong("id") != prefs.getLong("notice_seen", 0)
+                && prefs.getBoolean("disclosure_ok", false)) {
+            prefs.edit().putLong("notice_seen", n.optLong("id")).apply();
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle(n.optString("title"))
+                    .setMessage(n.optString("message"))
+                    .setPositiveButton("OK", null)
+                    .show();
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         updateGpsUi();
+        Remote.refresh(this, 60000, null);
     }
 
     @Override
@@ -195,6 +421,8 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
     protected void onDestroy() {
         ui.removeCallbacksAndMessages(null);
         bg.shutdownNow();
+        Remote.removeListener(remoteChanged);
+        if (adBanner != null) Ads.destroyBanner(adBanner);
         super.onDestroy();
     }
 
@@ -275,6 +503,10 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
     }
 
     private void startConnect() {
+        if (!prefs.getBoolean("disclosure_ok", false)) {
+            showDisclosure();
+            return;
+        }
         if (servers.isEmpty()) {
             Toast.makeText(this, "Senarai server belum sedia, sila tunggu…", Toast.LENGTH_SHORT).show();
             loadServers(true);
@@ -443,8 +675,12 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
                     if (prefs.getLong("since", 0) == 0)
                         prefs.edit().putLong("since", System.currentTimeMillis()).apply();
                     String where = current != null ? current.countryLong : "";
+                    boolean userStarted = !candidates.isEmpty();
                     setUi(UiState.CONNECTED, "Bersambung " + where);
                     refreshLocation(1500);
+                    if (userStarted) ui.postDelayed(() -> {
+                        if (!isFinishing()) Ads.afterConnect(this);
+                    }, 1200);
                 }
                 break;
             case LEVEL_AUTH_FAILED:

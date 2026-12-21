@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bn_bg_gradient"
+    android:orientation="vertical">
+
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
     android:fillViewport="true">
 
     <LinearLayout
@@ -34,6 +40,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/bn_title_main"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/bn_app_name"
@@ -61,6 +68,17 @@
                 android:text="⟳ Muat semula"
                 android:textColor="@color/bn_blue_light"
                 android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/bn_menu"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginLeft="6dp"
+                android:gravity="center"
+                android:text="⋮"
+                android:textColor="@color/bn_text"
+                android:textSize="24sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <TextView
@@ -404,3 +422,10 @@
             android:textSize="11sp" />
     </LinearLayout>
 </ScrollView>
+
+<FrameLayout
+    android:id="@+id/bn_ad_banner"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:visibility="gone" />
+</LinearLayout>
