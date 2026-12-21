@@ -635,11 +635,11 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
 
     private void showMockHelp() {
         new AlertDialog.Builder(this)
-                .setTitle("Aktifkan GPS palsu")
+                .setTitle("Aktifkan lokasi GPS ikut VPN")
                 .setMessage("Android hanya benarkan app yang dipilih sebagai \"Mock location app\".\n\n"
                         + "1. Tetapan → Perihal telefon → tekan \"Nombor binaan\" (Build number) 7 kali untuk buka Developer Options.\n"
                         + "2. Tetapan → Developer Options (Pilihan pembangun) → \"Select mock location app\" → pilih BiruNet VPN.\n"
-                        + "3. Kembali ke sini dan hidupkan semula GPS palsu.\n\n"
+                        + "3. Kembali ke sini dan hidupkan semula Lokasi GPS ikut VPN.\n\n"
                         + "Tip: matikan dan hidupkan semula Lokasi telefon jika app lain masih tunjuk lokasi lama.")
                 .setPositiveButton("Buka Developer Options", (d, w) -> {
                     try {

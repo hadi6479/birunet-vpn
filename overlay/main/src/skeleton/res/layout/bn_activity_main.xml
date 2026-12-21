@@ -315,7 +315,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="GPS palsu ikut negara VPN"
+                    android:text="Lokasi GPS ikut negara VPN"
                     android:textColor="@color/bn_text"
                     android:textSize="15sp"
                     android:textStyle="bold" />

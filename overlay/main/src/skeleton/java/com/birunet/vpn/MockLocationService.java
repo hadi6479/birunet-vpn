@@ -116,7 +116,7 @@ public class MockLocationService extends Service {
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "GPS palsu", NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "Penyelarasan lokasi", NotificationManager.IMPORTANCE_LOW);
             nm.createNotificationChannel(ch);
             b = new Notification.Builder(this, CHANNEL);
         } else {
@@ -128,7 +128,7 @@ public class MockLocationService extends Service {
         Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
         PendingIntent openPi = open == null ? null : PendingIntent.getActivity(this, 2, open, PendingIntent.FLAG_IMMUTABLE);
         b.setSmallIcon(R.drawable.bn_ic_power)
-                .setContentTitle("GPS palsu aktif")
+                .setContentTitle("Lokasi GPS ikut negara VPN")
                 .setContentText("Lokasi GPS: " + (place == null ? "" : place))
                 .setOngoing(true)
                 .addAction(new Notification.Action.Builder(null, "Hentikan", stopPi).build());
