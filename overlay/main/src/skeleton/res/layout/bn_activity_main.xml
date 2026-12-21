@@ -63,7 +63,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tukar lokasi ke negara lain"
+                    android:text="@string/bn_tagline"
                     android:textColor="@color/bn_text2"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -77,7 +77,7 @@
                 android:paddingRight="14dp"
                 android:paddingTop="7dp"
                 android:paddingBottom="7dp"
-                android:text="⟳ Muat semula"
+                android:text="@string/bn_refresh"
                 android:textColor="@color/bn_blue_light"
                 android:textSize="12sp" />
 
@@ -103,7 +103,7 @@
             android:letterSpacing="0.05"
             android:shadowColor="#80000000"
             android:shadowRadius="8"
-            android:text="Tidak bersambung"
+            android:text="@string/bn_not_connected"
             android:textColor="@color/bn_text2"
             android:textSize="20sp" />
 
@@ -122,7 +122,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:letterSpacing="0.15"
-            android:text="TEKAN ROKET UNTUK SAMBUNG"
+            android:text="@string/bn_hint_idle"
             android:textColor="@color/bn_blue_light"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -159,7 +159,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="↓ Muat turun"
+                    android:text="@string/bn_download"
                     android:textColor="@color/bn_cyan"
                     android:textSize="12sp" />
 
@@ -186,7 +186,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="↑ Muat naik"
+                    android:text="@string/bn_upload"
                     android:textColor="@color/bn_blue_light"
                     android:textSize="12sp" />
 
@@ -231,7 +231,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Negara pilihan"
+                    android:text="@string/bn_selected_country"
                     android:textColor="@color/bn_text2"
                     android:textSize="12sp" />
 
@@ -239,7 +239,7 @@
                     android:id="@+id/bn_server_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Paling laju (Auto)"
+                    android:text="@string/bn_fastest_auto"
                     android:textColor="@color/bn_text"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -248,7 +248,7 @@
                     android:id="@+id/bn_server_info"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Memuatkan senarai server…"
+                    android:text="@string/bn_loading_servers"
                     android:textColor="@color/bn_text2"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -256,7 +256,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tukar ›"
+                android:text="@string/bn_change"
                 android:textColor="@color/bn_blue_light"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -288,7 +288,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Lokasi anda dilihat sebagai"
+                    android:text="@string/bn_seen_as"
                     android:textColor="@color/bn_text2"
                     android:textSize="12sp" />
 
@@ -296,7 +296,7 @@
                     android:id="@+id/bn_loc_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Menyemak…"
+                    android:text="@string/bn_checking"
                     android:textColor="@color/bn_text"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -339,7 +339,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Lokasi GPS ikut negara VPN"
+                    android:text="@string/bn_gps_title"
                     android:textColor="@color/bn_text"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -348,7 +348,7 @@
                     android:id="@+id/bn_gps_info"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Mati"
+                    android:text="@string/bn_gps_off_info"
                     android:textColor="@color/bn_text2"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -362,7 +362,7 @@
                 android:paddingRight="14dp"
                 android:paddingTop="6dp"
                 android:paddingBottom="6dp"
-                android:text="MATI"
+                android:text="@string/bn_off_upper"
                 android:textColor="@color/bn_text2"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -396,7 +396,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Mod laju (split tunnel)"
+                    android:text="@string/bn_fast_mode_title"
                     android:textColor="@color/bn_text"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -405,7 +405,7 @@
                     android:id="@+id/bn_apps_info"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Semua app melalui VPN"
+                    android:text="@string/bn_all_apps_info"
                     android:textColor="@color/bn_text2"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -423,7 +423,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:gravity="center"
-            android:text="Server percuma oleh VPN Gate (Universiti Tsukuba, Jepun)"
+            android:text="@string/bn_footer"
             android:textColor="@color/bn_text2"
             android:textSize="11sp" />
     </LinearLayout>

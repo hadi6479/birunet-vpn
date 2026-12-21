@@ -28,7 +28,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Pilih negara"
+            android:text="@string/bn_choose_country"
             android:textColor="@color/bn_text"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -46,7 +46,7 @@
         android:layout_height="46dp"
         android:layout_marginTop="10dp"
         android:background="@drawable/bn_input"
-        android:hint="Cari…"
+        android:hint="@string/bn_search_country"
         android:imeOptions="actionSearch"
         android:inputType="text"
         android:paddingLeft="16dp"
@@ -61,7 +61,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:gravity="center"
-        android:text="Memuatkan…"
+        android:text="@string/bn_loading"
         android:textColor="@color/bn_text2"
         android:visibility="gone" />
 

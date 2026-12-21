@@ -50,12 +50,12 @@ public class AdminActivity extends Activity {
         dp = getResources().getDisplayMetrics().density;
         scroll = new ScrollView(this);
         scroll.setBackgroundResource(R.drawable.bn_bg_gradient);
-        scroll.setFitsSystemWindows(true);
         body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
         body.setPadding(px(18), px(16), px(18), px(40));
         scroll.addView(body);
         setContentView(scroll);
+        com.glo.vpn.Ui.edgeToEdge(this);
         if (Remote.isSignedIn(this)) showPanel();
         else showLogin();
     }

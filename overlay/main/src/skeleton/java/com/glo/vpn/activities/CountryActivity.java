@@ -31,15 +31,21 @@ public class CountryActivity extends Activity {
     private String selected;
 
     @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(com.glo.vpn.Ui.wrap(base));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.bn_activity_list);
+        com.glo.vpn.Ui.edgeToEdge(this);
         selected = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).getString("country", MainActivity.AUTO);
 
-        ((TextView) findViewById(R.id.bn_title)).setText("Pilih negara");
+        ((TextView) findViewById(R.id.bn_title)).setText(R.string.bn_choose_country);
         findViewById(R.id.bn_back).setOnClickListener(v -> finish());
         EditText search = findViewById(R.id.bn_search);
-        search.setHint("Cari negara…");
+        search.setHint(R.string.bn_search_country);
         TextView empty = findViewById(R.id.bn_empty);
         ListView list = findViewById(R.id.bn_list);
         adapter = new Adapter();
@@ -48,7 +54,7 @@ public class CountryActivity extends Activity {
             Intent r = new Intent();
             if (pos == 0) {
                 r.putExtra("code", MainActivity.AUTO);
-                r.putExtra("name", "Paling laju (Auto)");
+                r.putExtra("name", getString(R.string.bn_fastest_auto));
             } else {
                 VpnGate.Country c = shown.get(pos - 1);
                 r.putExtra("code", c.code);
@@ -77,7 +83,7 @@ public class CountryActivity extends Activity {
                 MainActivity.reloadFromCache(getApplicationContext());
                 h.post(() -> {
                     empty.setVisibility(MainActivity.countries().isEmpty() ? View.VISIBLE : View.GONE);
-                    empty.setText("Senarai server kosong. Kembali dan tekan Muat semula.");
+                    empty.setText(R.string.bn_empty_servers);
                     all.addAll(MainActivity.countries());
                     filter(search.getText().toString());
                 });
@@ -125,9 +131,9 @@ public class CountryActivity extends Activity {
             boolean isSel;
             if (pos == 0) {
                 flag.setText("⚡");
-                name.setText("Paling laju (Auto)");
-                sub.setText("Pilih server terbaik secara automatik");
-                badge.setText("DISYOR");
+                name.setText(R.string.bn_fastest_auto);
+                sub.setText(R.string.bn_auto_sub);
+                badge.setText(R.string.bn_best);
                 badge.setTextColor(getColor(R.color.bn_cyan));
                 isSel = MainActivity.AUTO.equals(selected);
             } else {
@@ -135,7 +141,7 @@ public class CountryActivity extends Activity {
                 VpnGate.Server b = c.best();
                 flag.setText(VpnGate.flag(c.code));
                 name.setText(c.name);
-                sub.setText(String.format(Locale.US, "%d server percuma", c.servers.size()));
+                sub.setText(getString(R.string.bn_n_servers_free, c.servers.size()));
                 double mbps = b != null ? b.mbps() : 0;
                 badge.setText(b != null ? VpnGate.speedText(mbps) : "–");
                 badge.setTextColor(getColor(mbps >= 50 ? R.color.bn_green

@@ -90,6 +90,11 @@ public class MockLocationService extends Service {
     }
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Ui.wrap(base));
+    }
+
+    @Override
     public void onCreate() {
         super.onCreate();
         lm = (LocationManager) getSystemService(LOCATION_SERVICE);
@@ -116,7 +121,7 @@ public class MockLocationService extends Service {
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "Penyelarasan lokasi", NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel ch = new NotificationChannel(CHANNEL, getString(R.string.bn_mock_channel), NotificationManager.IMPORTANCE_LOW);
             nm.createNotificationChannel(ch);
             b = new Notification.Builder(this, CHANNEL);
         } else {
@@ -128,10 +133,10 @@ public class MockLocationService extends Service {
         Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
         PendingIntent openPi = open == null ? null : PendingIntent.getActivity(this, 2, open, PendingIntent.FLAG_IMMUTABLE);
         b.setSmallIcon(R.drawable.bn_ic_power)
-                .setContentTitle("Lokasi GPS ikut negara VPN")
-                .setContentText("Lokasi GPS: " + (place == null ? "" : place))
+                .setContentTitle(getString(R.string.bn_gps_title))
+                .setContentText(getString(R.string.bn_gps_notif_text, place == null ? "" : place))
                 .setOngoing(true)
-                .addAction(new Notification.Action.Builder(null, "Hentikan", stopPi).build());
+                .addAction(new Notification.Action.Builder(null, getString(R.string.bn_stop), stopPi).build());
         if (openPi != null) b.setContentIntent(openPi);
         Notification n = b.build();
         if (Build.VERSION.SDK_INT >= 34)

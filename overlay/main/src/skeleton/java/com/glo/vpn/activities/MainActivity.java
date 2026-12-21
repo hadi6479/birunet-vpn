@@ -116,7 +116,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
     };
 
     private final Runnable watchdog = () -> {
-        if (userWantsVpn && state != UiState.CONNECTED) tryNextServer("Server lambat, cuba server lain…");
+        if (userWantsVpn && state != UiState.CONNECTED) tryNextServer(getString(R.string.bn_server_slow));
     };
 
     private final Runnable tick = new Runnable() {
@@ -134,9 +134,15 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
     // ------------------------------------------------------------------ lifecycle
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(com.glo.vpn.Ui.wrap(base));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.bn_activity_main);
+        com.glo.vpn.Ui.edgeToEdge(this);
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
 
         status = findViewById(R.id.bn_status);
@@ -217,27 +223,18 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         t.setPadding(p, p / 2, p, 0);
         t.setTextColor(getColor(R.color.bn_text));
         t.setTextSize(14);
-        t.setText("Glo VPN menggunakan VpnService Android untuk membina terowong VPN yang DISULITKAN "
-                + "dari telefon anda ke server VPN pilihan anda, supaya laman web melihat IP dan negara server.\n\n"
-                + "• Server percuma disediakan oleh projek VPN Gate (Universiti Tsukuba, Jepun) dan sukarelawan — "
-                + "mereka menerima IP anda dan mungkin menyimpan log sambungan.\n"
-                + "• Kami TIDAK mengumpul, merekod atau menjual aktiviti pelayaran anda.\n"
-                + "• Semakan lokasi menghantar IP semasa ke ipwho.is untuk paparan negara.\n"
-                + "• App ini percuma dan memaparkan iklan (Google AdMob, Meta).\n\n"
-                + "This app uses Android VpnService to create an encrypted VPN tunnel to the server you choose. "
-                + "Free servers are run by the VPN Gate project and volunteers. We do not collect your browsing activity.\n\n"
-                + "Dengan menekan \"Setuju\", anda bersetuju dengan Dasar Privasi dan Terma Penggunaan.");
+        t.setText(R.string.bn_disclosure_body);
         sv.addView(t);
         android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this)
-                .setTitle("Sebelum mula / Before you start")
+                .setTitle(R.string.bn_disclosure_title)
                 .setView(sv)
                 .setCancelable(false)
-                .setPositiveButton("Setuju", (d, w) -> {
+                .setPositiveButton(R.string.bn_agree, (d, w) -> {
                     prefs.edit().putBoolean("disclosure_ok", true).apply();
                     startConsent();
                 })
-                .setNegativeButton("Keluar", (d, w) -> finish())
-                .setNeutralButton("Dasar Privasi & Terma", null)
+                .setNegativeButton(R.string.bn_exit, (d, w) -> finish())
+                .setNeutralButton(R.string.bn_privacy_terms, null)
                 .create();
         dlg.setOnShowListener(d -> dlg.getButton(android.app.AlertDialog.BUTTON_NEUTRAL)
                 .setOnClickListener(v -> LegalActivity.open(this, LegalActivity.PRIVACY)));
@@ -269,45 +266,63 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         ConsentInformation ci = UserMessagingPlatform.getConsentInformation(this);
         boolean privacyOpts = ci.getPrivacyOptionsRequirementStatus()
                 == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
-        List<String> items = new ArrayList<>();
-        items.add("Dasar Privasi");
-        items.add("Terma Penggunaan");
-        if (privacyOpts) items.add("Pilihan privasi (iklan)");
-        items.add("Kongsi app");
-        items.add("Nilai app di Google Play");
-        items.add("Hubungi kami");
-        items.add("Tentang");
+        List<Integer> keys = new ArrayList<>();
+        keys.add(R.string.bn_language);
+        keys.add(R.string.bn_privacy);
+        keys.add(R.string.bn_terms);
+        if (privacyOpts) keys.add(R.string.bn_privacy_options);
+        keys.add(R.string.bn_share_app);
+        keys.add(R.string.bn_rate);
+        keys.add(R.string.bn_contact);
+        keys.add(R.string.bn_about);
+        String[] labels = new String[keys.size()];
+        for (int i = 0; i < labels.length; i++) labels[i] = getString(keys.get(i));
+        labels[0] = "🌐 " + labels[0];
         new android.app.AlertDialog.Builder(this)
-                .setItems(items.toArray(new String[0]), (d, w) -> {
-                    String it = items.get(w);
-                    switch (it) {
-                        case "Dasar Privasi":
-                            LegalActivity.open(this, LegalActivity.PRIVACY);
-                            break;
-                        case "Terma Penggunaan":
-                            LegalActivity.open(this, LegalActivity.TERMS);
-                            break;
-                        case "Pilihan privasi (iklan)":
-                            UserMessagingPlatform.showPrivacyOptionsForm(this, e -> {
-                            });
-                            break;
-                        case "Kongsi app":
-                            Intent s = new Intent(Intent.ACTION_SEND).setType("text/plain")
-                                    .putExtra(Intent.EXTRA_TEXT, "Glo VPN – VPN percuma banyak negara: https://play.google.com/store/apps/details?id=" + getPackageName());
-                            startActivity(Intent.createChooser(s, "Kongsi"));
-                            break;
-                        case "Nilai app di Google Play":
-                            openPlay();
-                            break;
-                        case "Hubungi kami":
-                            try {
-                                startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:appsxsoftdev@gmail.com"))
-                                        .putExtra(Intent.EXTRA_SUBJECT, "Glo VPN"));
-                            } catch (Exception ignored) {
-                            }
-                            break;
-                        default:
-                            showAbout();
+                .setItems(labels, (d, w) -> {
+                    int k = keys.get(w);
+                    if (k == R.string.bn_language) {
+                        showLanguage();
+                    } else if (k == R.string.bn_privacy) {
+                        LegalActivity.open(this, LegalActivity.PRIVACY);
+                    } else if (k == R.string.bn_terms) {
+                        LegalActivity.open(this, LegalActivity.TERMS);
+                    } else if (k == R.string.bn_privacy_options) {
+                        UserMessagingPlatform.showPrivacyOptionsForm(this, e -> {
+                        });
+                    } else if (k == R.string.bn_share_app) {
+                        Intent sh = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                                .putExtra(Intent.EXTRA_TEXT, getString(R.string.bn_share_text,
+                                        "https://play.google.com/store/apps/details?id=" + getPackageName()));
+                        startActivity(Intent.createChooser(sh, getString(R.string.bn_share_app)));
+                    } else if (k == R.string.bn_rate) {
+                        openPlay();
+                    } else if (k == R.string.bn_contact) {
+                        try {
+                            startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:appsxsoftdev@gmail.com"))
+                                    .putExtra(Intent.EXTRA_SUBJECT, "Glo VPN"));
+                        } catch (Exception ignored) {
+                        }
+                    } else {
+                        showAbout();
+                    }
+                })
+                .show();
+    }
+
+    private void showLanguage() {
+        String[] names = getResources().getStringArray(R.array.bn_lang_names);
+        String[] codes = getResources().getStringArray(R.array.bn_lang_codes);
+        String cur = com.glo.vpn.Ui.lang(this);
+        int sel = 0;
+        for (int i = 0; i < codes.length; i++) if (codes[i].equals(cur)) sel = i;
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("🌐 " + getString(R.string.bn_language))
+                .setSingleChoiceItems(names, sel, (d, w) -> {
+                    d.dismiss();
+                    if (!codes[w].equals(cur)) {
+                        com.glo.vpn.Ui.setLang(this, codes[w]);
+                        recreate();
                     }
                 })
                 .show();
@@ -321,11 +336,8 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         }
         new android.app.AlertDialog.Builder(this)
                 .setTitle("Glo VPN " + v)
-                .setMessage("VPN percuma untuk tukar lokasi ke negara lain.\n\n"
-                        + "Server: projek akademik VPN Gate, Universiti Tsukuba (Jepun).\n"
-                        + "Enjin VPN: OpenVPN for Android (ics-openvpn), lesen GNU GPL v2.\n"
-                        + "Kod sumber: github.com/hadi6479/birunet-vpn")
-                .setPositiveButton("OK", null)
+                .setMessage(R.string.bn_about_body)
+                .setPositiveButton(R.string.bn_ok, null)
                 .show();
     }
 
@@ -361,12 +373,12 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
             } else {
                 String msg = u.optString("message");
                 android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this)
-                        .setTitle("Versi baharu tersedia")
-                        .setMessage(TextUtils.isEmpty(msg) ? "Sila kemas kini Glo VPN untuk ciri dan server terbaik." : msg)
+                        .setTitle(R.string.bn_update_title)
+                        .setMessage(TextUtils.isEmpty(msg) ? getString(R.string.bn_update_default) : msg)
                         .setCancelable(!force)
-                        .setPositiveButton("Kemas kini", null);
+                        .setPositiveButton(R.string.bn_update_btn, null);
                 long latest = u.optLong("latestCode");
-                if (!force) b.setNegativeButton("Nanti", (d, w) -> prefs.edit().putLong("upd_skip", latest).apply());
+                if (!force) b.setNegativeButton(R.string.bn_later, (d, w) -> prefs.edit().putLong("upd_skip", latest).apply());
                 updateDlg = b.create();
                 updateDlg.setOnShowListener(d -> updateDlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                     if (TextUtils.isEmpty(url)) openPlay();
@@ -387,7 +399,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
             new android.app.AlertDialog.Builder(this)
                     .setTitle(n.optString("title"))
                     .setMessage(n.optString("message"))
-                    .setPositiveButton("OK", null)
+                    .setPositiveButton(R.string.bn_ok, null)
                     .show();
         }
     }
@@ -435,14 +447,14 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
     private void loadServers(boolean force) {
         if (loading) return;
         loading = true;
-        serverInfo.setText("Memuatkan senarai server…");
+        serverInfo.setText(R.string.bn_loading_servers);
         bg.execute(() -> {
             List<VpnGate.Server> list = VpnGate.load(getApplicationContext(), force);
             List<VpnGate.Country> cs = VpnGate.byCountry(list);
             ui.post(() -> {
                 loading = false;
                 if (list.isEmpty()) {
-                    serverInfo.setText("Gagal muat server. Semak internet & tekan Muat semula.");
+                    serverInfo.setText(R.string.bn_load_fail);
                     return;
                 }
                 servers = list;
@@ -473,9 +485,9 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         String code = prefs.getString("country", AUTO);
         if (AUTO.equals(code)) {
             serverFlag.setText("⚡");
-            serverName.setText("Paling laju (Auto)");
+            serverName.setText(R.string.bn_fastest_auto);
             if (!countries.isEmpty())
-                serverInfo.setText(countries.size() + " negara · " + servers.size() + " server percuma");
+                serverInfo.setText(getString(R.string.bn_countries_servers, countries.size(), servers.size()));
             return;
         }
         VpnGate.Country c = selectedCountry();
@@ -483,10 +495,10 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         serverName.setText(c != null ? c.name : prefs.getString("country_name", code));
         if (c != null && c.best() != null) {
             VpnGate.Server b = c.best();
-            serverInfo.setText(String.format(Locale.US, "Ping ~%d ms · %s · %d server",
+            serverInfo.setText(getString(R.string.bn_ping_info,
                     Math.max(1, b.ping), VpnGate.speedText(b.mbps()), c.servers.size()));
         } else if (!countries.isEmpty()) {
-            serverInfo.setText("Tiada server untuk negara ini sekarang");
+            serverInfo.setText(R.string.bn_no_servers_now);
         }
     }
 
@@ -494,9 +506,9 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         int mode = prefs.getInt("split_mode", 0);
         Set<String> apps = prefs.getStringSet("split_apps", new HashSet<>());
         if (mode == 1 && !apps.isEmpty())
-            appsInfo.setText(apps.size() + " app sahaja melalui VPN · app lain kekal laju");
+            appsInfo.setText(getString(R.string.bn_apps_selected_info, apps.size()));
         else
-            appsInfo.setText("Semua app melalui VPN · tekan untuk pilih app");
+            appsInfo.setText(R.string.bn_all_apps_info);
     }
 
     // ------------------------------------------------------------------ connect flow
@@ -512,7 +524,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
             return;
         }
         if (servers.isEmpty()) {
-            Toast.makeText(this, "Senarai server belum sedia, sila tunggu…", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.bn_list_not_ready), Toast.LENGTH_SHORT).show();
             loadServers(true);
             return;
         }
@@ -524,13 +536,13 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         } else {
             VpnGate.Country c = selectedCountry();
             if (c == null || c.servers.isEmpty()) {
-                Toast.makeText(this, "Tiada server untuk negara ini. Pilih negara lain.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, getString(R.string.bn_no_servers_pick), Toast.LENGTH_LONG).show();
                 return;
             }
             pool = new ArrayList<>(c.servers);
         }
         userWantsVpn = true;
-        setUi(UiState.CONNECTING, "Mencari server paling laju…");
+        setUi(UiState.CONNECTING, getString(R.string.bn_finding_fastest));
         bg.execute(() -> {
             List<VpnGate.Server> ranked = VpnGate.rankByLatency(pool, AUTO.equals(code) ? 10 : 6);
             ui.post(() -> {
@@ -550,7 +562,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
             return;
         }
         current = candidates.get(candidateIdx);
-        status.setText(String.format(Locale.US, "Menyambung ke %s %s (%d/%d)…",
+        status.setText(getString(R.string.bn_connecting_to,
                 VpnGate.flag(current.countryShort), current.countryLong, candidateIdx + 1, candidates.size()));
         try {
             VpnProfile vp = buildProfile(current);
@@ -612,8 +624,8 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
     private void failAll() {
         userWantsVpn = false;
         stopVpn();
-        setUi(UiState.IDLE, "Gagal bersambung");
-        Toast.makeText(this, "Semua server negara ini sibuk. Cuba negara lain atau tekan Muat semula.",
+        setUi(UiState.IDLE, getString(R.string.bn_connect_failed));
+        Toast.makeText(this, getString(R.string.bn_all_busy),
                 Toast.LENGTH_LONG).show();
     }
 
@@ -621,7 +633,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         userWantsVpn = false;
         ui.removeCallbacks(watchdog);
         stopVpn();
-        setUi(UiState.IDLE, "Tidak bersambung");
+        setUi(UiState.IDLE, getString(R.string.bn_not_connected));
         refreshLocation(2500);
     }
 
@@ -640,7 +652,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
             if (resultCode == RESULT_OK) launchCurrent();
             else {
                 userWantsVpn = false;
-                setUi(UiState.IDLE, "Kebenaran VPN ditolak");
+                setUi(UiState.IDLE, getString(R.string.bn_vpn_denied));
             }
         } else if (requestCode == REQ_COUNTRY && resultCode == RESULT_OK && data != null) {
             prefs.edit().putString("country", data.getStringExtra("code"))
@@ -649,13 +661,13 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
             if (state != UiState.IDLE) {          // switch country straight away
                 userWantsVpn = false;
                 ui.removeCallbacks(watchdog);
-                setUi(UiState.IDLE, "Menukar negara…");
+                setUi(UiState.IDLE, getString(R.string.bn_switching));
                 ui.postDelayed(this::startConnect, 300);
             }
         } else if (requestCode == REQ_APPS) {
             updateAppsInfo();
             if (state == UiState.CONNECTED)
-                Toast.makeText(this, "Sambung semula untuk guna tetapan app baharu", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, getString(R.string.bn_reconnect_apps), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -680,7 +692,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
                         prefs.edit().putLong("since", System.currentTimeMillis()).apply();
                     String where = current != null ? current.countryLong : "";
                     boolean userStarted = !candidates.isEmpty();
-                    setUi(UiState.CONNECTED, "Bersambung " + where);
+                    setUi(UiState.CONNECTED, getString(R.string.bn_connected_to, where));
                     refreshLocation(1500);
                     if (userStarted) ui.postDelayed(() -> {
                         if (!isFinishing()) Ads.afterConnect(this);
@@ -688,22 +700,22 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
                 }
                 break;
             case LEVEL_AUTH_FAILED:
-                tryNextServer("Server menolak, cuba server lain…");
+                tryNextServer(getString(R.string.bn_server_rejected));
                 break;
             case LEVEL_NOTCONNECTED:
                 // While we are hopping between candidate servers this is transient.
                 if (state == UiState.CONNECTING && userWantsVpn && !candidates.isEmpty()) break;
                 if (state != UiState.IDLE) {
                     userWantsVpn = false;
-                    setUi(UiState.IDLE, "Tidak bersambung");
+                    setUi(UiState.IDLE, getString(R.string.bn_not_connected));
                     refreshLocation(2000);
                 }
                 break;
             case LEVEL_NONETWORK:
-                if (state != UiState.IDLE) status.setText("Tiada internet… menunggu");
+                if (state != UiState.IDLE) status.setText(R.string.bn_no_internet);
                 break;
             case LEVEL_VPNPAUSED:
-                if (state != UiState.IDLE) status.setText("VPN dijeda");
+                if (state != UiState.IDLE) status.setText(R.string.bn_paused);
                 break;
             case LEVEL_START:
             case LEVEL_CONNECTING_NO_SERVER_REPLY_YET:
@@ -711,9 +723,9 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
             case LEVEL_WAITING_FOR_USER_INPUT:
                 if (state == UiState.IDLE && VpnStatus.isVPNActive()) {
                     userWantsVpn = true;
-                    setUi(UiState.CONNECTING, "Menyambung…");
+                    setUi(UiState.CONNECTING, getString(R.string.bn_connecting));
                 } else if (state == UiState.CONNECTED) {
-                    status.setText("Menyambung semula…");
+                    status.setText(R.string.bn_reconnecting);
                 }
                 break;
             default:
@@ -750,7 +762,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
                 status.setTextColor(getColor(R.color.bn_text2));
                 rocket.setState(com.glo.vpn.RocketView.IDLE);
                 stars.setMode(0);
-                hint.setText("TEKAN ROKET UNTUK SAMBUNG");
+                hint.setText(R.string.bn_hint_idle);
                 hint.setTextColor(getColor(R.color.bn_blue_light));
                 prefs.edit().putLong("since", 0).apply();
                 MockLocationService.stop(this);
@@ -764,14 +776,14 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
                 status.setTextColor(getColor(R.color.bn_orange));
                 rocket.setState(com.glo.vpn.RocketView.CONNECTING);
                 stars.setMode(1);
-                hint.setText("ENJIN DIHIDUPKAN…  TEKAN UNTUK BATAL");
+                hint.setText(R.string.bn_hint_connecting);
                 hint.setTextColor(getColor(R.color.bn_orange));
                 break;
             case CONNECTED:
                 status.setTextColor(getColor(R.color.bn_green));
                 rocket.setState(com.glo.vpn.RocketView.CONNECTED);
                 stars.setMode(2);
-                hint.setText("🚀 TERBANG!  TEKAN UNTUK PUTUSKAN");
+                hint.setText(R.string.bn_hint_connected);
                 hint.setTextColor(getColor(R.color.bn_cyan));
                 break;
         }
@@ -782,13 +794,13 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
 
     private void refreshLocation(long delay) {
         ui.postDelayed(() -> {
-            locName.setText("Menyemak…");
+            locName.setText(R.string.bn_checking);
             bg.execute(() -> {
                 String[] r = lookupIp();
                 ui.post(() -> {
                     if (r == null) {
                         locFlag.setText("📍");
-                        locName.setText("Tidak dapat disemak");
+                        locName.setText(R.string.bn_cant_check);
                         locIp.setText("IP: -");
                     } else {
                         locFlag.setText(VpnGate.flag(r[1]));
@@ -843,31 +855,27 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
 
     private void updateGpsUi() {
         boolean on = prefs.getBoolean("gps_on", false);
-        gpsSwitch.setText(on ? "HIDUP" : "MATI");
+        gpsSwitch.setText(on ? R.string.bn_on_upper : R.string.bn_off_upper);
         gpsSwitch.setBackgroundResource(on ? R.drawable.bn_pill : R.drawable.bn_input);
         gpsSwitch.setTextColor(getColor(on ? R.color.bn_blue_light : R.color.bn_text2));
-        if (!on) gpsInfo.setText("Mati · GPS telefon tunjuk lokasi sebenar");
+        if (!on) gpsInfo.setText(R.string.bn_gps_off_info);
         else if (MockLocationService.isRunning())
-            gpsInfo.setText("Aktif · GPS di " + prefs.getString("gps_place", ""));
-        else gpsInfo.setText("Hidup · akan aktif bila VPN bersambung");
+            gpsInfo.setText(getString(R.string.bn_gps_active_info, prefs.getString("gps_place", "")));
+        else gpsInfo.setText(R.string.bn_gps_pending_info);
     }
 
     private void showMockHelp() {
         new AlertDialog.Builder(this)
-                .setTitle("Aktifkan lokasi GPS ikut VPN")
-                .setMessage("Android hanya benarkan app yang dipilih sebagai \"Mock location app\".\n\n"
-                        + "1. Tetapan → Perihal telefon → tekan \"Nombor binaan\" (Build number) 7 kali untuk buka Developer Options.\n"
-                        + "2. Tetapan → Developer Options (Pilihan pembangun) → \"Select mock location app\" → pilih Glo VPN.\n"
-                        + "3. Kembali ke sini dan hidupkan semula Lokasi GPS ikut VPN.\n\n"
-                        + "Tip: matikan dan hidupkan semula Lokasi telefon jika app lain masih tunjuk lokasi lama.")
-                .setPositiveButton("Buka Developer Options", (d, w) -> {
+                .setTitle(R.string.bn_mock_help_title)
+                .setMessage(R.string.bn_mock_help_body)
+                .setPositiveButton(R.string.bn_open_dev, (d, w) -> {
                     try {
                         startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
                     } catch (Exception e) {
                         startActivity(new Intent(Settings.ACTION_SETTINGS));
                     }
                 })
-                .setNegativeButton("Tutup", null)
+                .setNegativeButton(R.string.bn_close, null)
                 .show();
     }
 

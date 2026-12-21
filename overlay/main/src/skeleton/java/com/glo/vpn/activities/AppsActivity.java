@@ -49,18 +49,24 @@ public class AppsActivity extends Activity {
     private TextView modeAll, modeSel;
 
     @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(com.glo.vpn.Ui.wrap(base));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.bn_activity_list);
+        com.glo.vpn.Ui.edgeToEdge(this);
         prefs = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
         chosen = new HashSet<>(prefs.getStringSet("split_apps", new HashSet<>()));
 
-        ((TextView) findViewById(R.id.bn_title)).setText("Mod laju");
+        ((TextView) findViewById(R.id.bn_title)).setText(R.string.bn_fast_mode);
         findViewById(R.id.bn_back).setOnClickListener(v -> finish());
 
         LinearLayout header = findViewById(R.id.bn_header);
         TextView note = new TextView(this);
-        note.setText("Pilih app yang perlu tukar lokasi (cth. TikTok, Netflix). App lain guna internet biasa, jadi tidak perlahan.");
+        note.setText(R.string.bn_fast_mode_note);
         note.setTextColor(getColor(R.color.bn_text2));
         note.setTextSize(13);
         note.setPadding(0, dp(8), 0, dp(10));
@@ -68,8 +74,8 @@ public class AppsActivity extends Activity {
 
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        modeAll = pill("Semua app");
-        modeSel = pill("App pilihan sahaja");
+        modeAll = pill(getString(R.string.bn_all_apps));
+        modeSel = pill(getString(R.string.bn_selected_apps_only));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(42), 1f);
         lp.rightMargin = dp(6);
         row.addView(modeAll, lp);
@@ -82,7 +88,7 @@ public class AppsActivity extends Activity {
         renderMode();
 
         EditText search = findViewById(R.id.bn_search);
-        search.setHint("Cari app…");
+        search.setHint(R.string.bn_search_app);
         ListView list = findViewById(R.id.bn_list);
         adapter = new Adapter();
         list.setAdapter(adapter);
@@ -164,7 +170,7 @@ public class AppsActivity extends Activity {
         if (m == 1 && chosen.isEmpty()) m = 0;
         style(modeAll, m == 0);
         style(modeSel, m == 1);
-        modeSel.setText(chosen.isEmpty() ? "App pilihan sahaja" : "Pilihan (" + chosen.size() + ")");
+        modeSel.setText(chosen.isEmpty() ? getString(R.string.bn_selected_apps_only) : getString(R.string.bn_selected_n, chosen.size()));
     }
 
     private void save() {

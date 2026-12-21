@@ -9,6 +9,9 @@ App VPN Android percuma (tema biru-hitam) untuk tukar lokasi/IP ke negara lain.
 - **Mod laju (split tunnel)** – pilih app tertentu sahaja (cth. TikTok, Netflix) melalui VPN; app lain kekal guna internet biasa jadi tidak perlahan.
 - Paparan lokasi & IP semasa, kelajuan muat turun/naik, pemasa sambungan.
 
+## Bahasa
+English (lalai), Bahasa Melayu, Bahasa Indonesia, ไทย, Tiếng Việt, Español — tukar di Menu ⋮ › 🌐 Language. Semua teks UI ada dalam `scripts/i18n.py`; jalankan `python3 scripts/i18n.py` selepas ubah untuk jana semula `res/values*/bn_strings.xml`.
+
 ## Iklan & panel admin
 AdMob + Facebook (Meta Audience Network) banner (bawah skrin utama) dan interstitial (selepas VPN bersambung, setiap N sambungan + tempoh rehat), dikawal oleh **panel admin tersembunyi** – sama seperti TV Malaysia FreeView / Ovix Player:
 

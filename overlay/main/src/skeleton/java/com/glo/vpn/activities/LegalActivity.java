@@ -25,12 +25,18 @@ public class LegalActivity extends Activity {
     }
 
     @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(com.glo.vpn.Ui.wrap(base));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.bn_activity_list);
+        com.glo.vpn.Ui.edgeToEdge(this);
         String s = getIntent().getStringExtra("s");
         if (s == null) s = PRIVACY;
-        ((TextView) findViewById(R.id.bn_title)).setText(TERMS.equals(s) ? "Terma Penggunaan" : "Dasar Privasi");
+        ((TextView) findViewById(R.id.bn_title)).setText(TERMS.equals(s) ? R.string.bn_terms : R.string.bn_privacy);
         findViewById(R.id.bn_back).setOnClickListener(v -> finish());
         findViewById(R.id.bn_search).setVisibility(View.GONE);
         findViewById(R.id.bn_list).setVisibility(View.GONE);

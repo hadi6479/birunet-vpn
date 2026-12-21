@@ -1,4 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="bn_app_name">Glo VPN</string>
+    <string name="bn_tagline">Change your location to another country</string>
+    <string name="bn_refresh">⟳ Refresh</string>
+    <string name="bn_not_connected">Not connected</string>
+    <string name="bn_hint_idle">TAP THE ROCKET TO CONNECT</string>
+    <string name="bn_hint_connecting">IGNITION…  TAP TO CANCEL</string>
+    <string name="bn_hint_connected">🚀 LIFT OFF!  TAP TO DISCONNECT</string>
+    <string name="bn_download">↓ Download</string>
+    <string name="bn_upload">↑ Upload</string>
+    <string name="bn_selected_country">Selected country</string>
+    <string name="bn_fastest_auto">Fastest (Auto)</string>
+    <string name="bn_loading_servers">Loading server list…</string>
+    <string name="bn_change">Change ›</string>
+    <string name="bn_seen_as">Your location is seen as</string>
+    <string name="bn_checking">Checking…</string>
+    <string name="bn_cant_check">Couldn\'t check</string>
+    <string name="bn_gps_title">GPS location follows VPN country</string>
+    <string name="bn_on_upper">ON</string>
+    <string name="bn_off_upper">OFF</string>
+    <string name="bn_gps_off_info">Off · GPS shows your real location</string>
+    <string name="bn_gps_active_info">Active · GPS at %s</string>
+    <string name="bn_gps_pending_info">On · starts when VPN connects</string>
+    <string name="bn_fast_mode_title">Fast mode (split tunnel)</string>
+    <string name="bn_fast_mode">Fast mode</string>
+    <string name="bn_all_apps_info">All apps use VPN · tap to choose apps</string>
+    <string name="bn_apps_selected_info">Only %d apps use VPN · other apps stay fast</string>
+    <string name="bn_footer">Free servers by VPN Gate (University of Tsukuba, Japan)</string>
+    <string name="bn_choose_country">Choose country</string>
+    <string name="bn_search_country">Search country…</string>
+    <string name="bn_search_app">Search apps…</string>
+    <string name="bn_loading">Loading…</string>
+    <string name="bn_auto_sub">Picks the best server automatically</string>
+    <string name="bn_best">BEST</string>
+    <string name="bn_n_servers_free">%d free servers</string>
+    <string name="bn_empty_servers">Server list is empty. Go back and tap Refresh.</string>
+    <string name="bn_fast_mode_note">Choose the apps that need a new location (e.g. TikTok, Netflix). Other apps use your normal internet, so they stay fast.</string>
+    <string name="bn_all_apps">All apps</string>
+    <string name="bn_selected_apps_only">Selected apps only</string>
+    <string name="bn_selected_n">Selected (%d)</string>
+    <string name="bn_disclosure_title">Before you start</string>
+    <string name="bn_disclosure_body">Glo VPN uses Android\'s VpnService to create an ENCRYPTED VPN tunnel from your phone to the VPN server you choose, so websites see the server\'s IP address and country.\n\n• Free servers are provided by the VPN Gate project (University of Tsukuba, Japan) and volunteers — they receive your IP address and may keep connection logs.\n• We do NOT collect, log or sell your browsing activity.\n• The location check sends your current IP to ipwho.is to show your country.\n• The app is free and shows ads (Google AdMob, Meta).\n\nBy tapping \"Agree\" you accept the Privacy Policy and Terms of Use.</string>
+    <string name="bn_agree">Agree</string>
+    <string name="bn_exit">Exit</string>
+    <string name="bn_privacy_terms">Privacy &amp; Terms</string>
+    <string name="bn_privacy">Privacy Policy</string>
+    <string name="bn_terms">Terms of Use</string>
+    <string name="bn_privacy_options">Privacy options (ads)</string>
+    <string name="bn_language">Language</string>
+    <string name="bn_share_app">Share app</string>
+    <string name="bn_share_text">Glo VPN – free VPN with many countries: %s</string>
+    <string name="bn_rate">Rate on Google Play</string>
+    <string name="bn_contact">Contact us</string>
+    <string name="bn_about">About</string>
+    <string name="bn_about_body">Free VPN to change your location to other countries.\n\nServers: VPN Gate academic project, University of Tsukuba (Japan).\nVPN engine: OpenVPN for Android (ics-openvpn), GNU GPL v2.\nSource code: github.com/hadi6479/birunet-vpn</string>
+    <string name="bn_ok">OK</string>
+    <string name="bn_close">Close</string>
+    <string name="bn_update_title">New version available</string>
+    <string name="bn_update_default">Please update Glo VPN for the best features and servers.</string>
+    <string name="bn_update_btn">Update</string>
+    <string name="bn_later">Later</string>
+    <string name="bn_load_fail">Couldn\'t load servers. Check your internet and tap Refresh.</string>
+    <string name="bn_countries_servers">%1$d countries · %2$d free servers</string>
+    <string name="bn_ping_info">Ping ~%1$d ms · %2$s · %3$d servers</string>
+    <string name="bn_no_servers_now">No servers for this country right now</string>
+    <string name="bn_list_not_ready">Server list not ready yet, please wait…</string>
+    <string name="bn_no_servers_pick">No servers for this country. Pick another country.</string>
+    <string name="bn_finding_fastest">Finding the fastest server…</string>
+    <string name="bn_connecting_to">Connecting to %1$s %2$s (%3$d/%4$d)…</string>
+    <string name="bn_connect_failed">Connection failed</string>
+    <string name="bn_all_busy">All servers in this country are busy. Try another country or tap Refresh.</string>
+    <string name="bn_vpn_denied">VPN permission denied</string>
+    <string name="bn_switching">Switching country…</string>
+    <string name="bn_reconnect_apps">Reconnect to use the new app settings</string>
+    <string name="bn_connected_to">Connected %s</string>
+    <string name="bn_server_slow">Server slow, trying another…</string>
+    <string name="bn_server_rejected">Server refused, trying another…</string>
+    <string name="bn_no_internet">No internet… waiting</string>
+    <string name="bn_paused">VPN paused</string>
+    <string name="bn_connecting">Connecting…</string>
+    <string name="bn_reconnecting">Reconnecting…</string>
+    <string name="bn_mock_help_title">Turn on GPS location matching</string>
+    <string name="bn_mock_help_body">Android only allows the app selected as \"Mock location app\".\n\n1. Settings → About phone → tap \"Build number\" 7 times to unlock Developer options.\n2. Settings → Developer options → \"Select mock location app\" → choose Glo VPN.\n3. Come back here and turn GPS location matching on again.\n\nTip: turn phone Location off and on if other apps still show the old location.</string>
+    <string name="bn_open_dev">Open Developer options</string>
+    <string name="bn_mock_channel">Location matching</string>
+    <string name="bn_gps_notif_text">GPS location: %s</string>
+    <string name="bn_stop">Stop</string>
+    <string-array name="bn_lang_names">
+        <item>English</item>
+        <item>Bahasa Melayu</item>
+        <item>Bahasa Indonesia</item>
+        <item>ไทย</item>
+        <item>Tiếng Việt</item>
+        <item>Español</item>
+    </string-array>
+    <string-array name="bn_lang_codes" translatable="false">
+        <item>en</item>
+        <item>ms</item>
+        <item>in</item>
+        <item>th</item>
+        <item>vi</item>
+        <item>es</item>
+    </string-array>
 </resources>
