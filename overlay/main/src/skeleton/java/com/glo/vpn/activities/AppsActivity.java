@@ -1,4 +1,4 @@
-package com.birunet.vpn.activities;
+package com.glo.vpn.activities;
 
 import android.app.Activity;
 import android.content.Intent;

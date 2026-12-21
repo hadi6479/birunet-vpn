@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/bn_card" />
-    <stroke android:width="1dp" android:color="@color/bn_card_stroke" />
-    <corners android:radius="18dp" />
+    <gradient android:angle="315" android:startColor="#E6132447" android:endColor="#E6080F20" />
+    <stroke android:width="1dp" android:color="#553D8BFF" />
+    <corners android:radius="20dp" />
 </shape>

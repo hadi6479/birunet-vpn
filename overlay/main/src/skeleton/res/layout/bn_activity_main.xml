@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bn_bg_gradient"
+    android:background="@drawable/bn_bg_gradient">
+
+<com.glo.vpn.StarfieldView
+    android:id="@+id/bn_stars"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
     android:orientation="vertical">
 
 <ScrollView
@@ -29,7 +38,7 @@
             <ImageView
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:src="@drawable/bn_ic_shield"
+                android:src="@drawable/bn_ic_rocket"
                 android:scaleType="centerCrop" />
 
             <LinearLayout
@@ -43,10 +52,13 @@
                     android:id="@+id/bn_title_main"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-black"
+                    android:letterSpacing="0.04"
+                    android:shadowColor="#CC1E7BFF"
+                    android:shadowRadius="18"
                     android:text="@string/bn_app_name"
                     android:textColor="@color/bn_text"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:textSize="24sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -85,44 +97,35 @@
             android:id="@+id/bn_status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="18dp"
             android:gravity="center"
+            android:fontFamily="sans-serif-black"
+            android:letterSpacing="0.05"
+            android:shadowColor="#80000000"
+            android:shadowRadius="8"
             android:text="Tidak bersambung"
             android:textColor="@color/bn_text2"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:textSize="20sp" />
 
-        <FrameLayout
-            android:layout_width="240dp"
-            android:layout_height="240dp"
+        <com.glo.vpn.RocketView
+            android:id="@+id/bn_connect"
+            android:layout_width="260dp"
+            android:layout_height="260dp"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="16dp">
+            android:layout_marginTop="8dp"
+            android:clickable="true"
+            android:focusable="true" />
 
-            <View
-                android:id="@+id/bn_halo"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:alpha="0"
-                android:background="@drawable/bn_halo" />
-
-            <FrameLayout
-                android:id="@+id/bn_connect"
-                android:layout_width="200dp"
-                android:layout_height="200dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bn_btn_off"
-                android:clickable="true"
-                android:focusable="true">
-
-                <ImageView
-                    android:id="@+id/bn_power"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:layout_gravity="center"
-                    android:alpha="0.6"
-                    android:src="@drawable/bn_ic_power" />
-            </FrameLayout>
-        </FrameLayout>
+        <TextView
+            android:id="@+id/bn_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:letterSpacing="0.15"
+            android:text="TEKAN ROKET UNTUK SAMBUNG"
+            android:textColor="@color/bn_blue_light"
+            android:textSize="11sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/bn_timer"
@@ -131,9 +134,12 @@
             android:layout_marginTop="10dp"
             android:fontFamily="monospace"
             android:gravity="center"
+            android:shadowColor="#AA00D1FF"
+            android:shadowRadius="14"
             android:text="00:00:00"
             android:textColor="@color/bn_text"
-            android:textSize="22sp" />
+            android:textSize="26sp"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -429,3 +435,4 @@
     android:layout_height="wrap_content"
     android:visibility="gone" />
 </LinearLayout>
+</FrameLayout>

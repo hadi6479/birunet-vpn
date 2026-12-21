@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Prepares the ics-openvpn source tree with the BiruNet VPN UI on top.
+# Prepares the ics-openvpn source tree with the Glo VPN UI on top.
 # Usage: scripts/prepare.sh <path-to-ics-openvpn-checkout>
 set -euo pipefail
 UP="$1"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-APP_ID="${APP_ID:-com.birunet.vpn}"
+APP_ID="${APP_ID:-com.glo.vpn}"
 VERSION_CODE="${VERSION_CODE:-1}"
 VERSION_NAME="${VERSION_NAME:-1.0.0}"
 
@@ -19,7 +19,7 @@ sed -i -E "0,/^( *)lint \{/s//\1lint {\n\1    abortOnError = false\n\1    checkR
 
 sed -i "/versionNameSuffix = \"-o2\"/d" "$G"
 
-# 3. Ads (AdMob + Meta) and Google consent SDK for the BiruNet UI only
+# 3. Ads (AdMob + Meta) and Google consent SDK for the Glo VPN UI only
 cat >> "$G" <<'DEPS'
 
 dependencies {

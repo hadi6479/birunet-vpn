@@ -1,4 +1,4 @@
-package com.birunet.vpn.activities;
+package com.glo.vpn.activities;
 
 import android.Manifest;
 import android.animation.AnimatorSet;
@@ -27,13 +27,13 @@ import android.net.Uri;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.birunet.vpn.Ads;
-import com.birunet.vpn.MockLocationService;
-import com.birunet.vpn.Remote;
+import com.glo.vpn.Ads;
+import com.glo.vpn.MockLocationService;
+import com.glo.vpn.Remote;
 import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
-import com.birunet.vpn.VpnGate;
+import com.glo.vpn.VpnGate;
 
 import org.json.JSONObject;
 
@@ -64,7 +64,7 @@ import de.blinkt.openvpn.core.VpnStatus;
 
 public class MainActivity extends Activity implements VpnStatus.StateListener, VpnStatus.ByteCountListener {
 
-    public static final String PREFS = "birunet";
+    public static final String PREFS = "glovpn";
     public static final String AUTO = "AUTO";
     private static final int REQ_VPN = 101;
     private static final int REQ_COUNTRY = 102;
@@ -77,9 +77,9 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
     private final ExecutorService bg = Executors.newCachedThreadPool();
 
     private TextView status, timer, down, up, serverFlag, serverName, serverInfo, locFlag, locName, locIp, appsInfo, gpsInfo, gpsSwitch;
-    private View connectBtn, halo;
-    private ImageView power;
-    private AnimatorSet pulse;
+    private com.glo.vpn.RocketView rocket;
+    private com.glo.vpn.StarfieldView stars;
+    private TextView hint;
     private FrameLayout adBanner;
     private int titleTaps;
     private long firstTap;
@@ -153,11 +153,15 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         gpsInfo = findViewById(R.id.bn_gps_info);
         gpsSwitch = findViewById(R.id.bn_gps_switch);
         findViewById(R.id.bn_gps_card).setOnClickListener(v -> toggleGps());
-        connectBtn = findViewById(R.id.bn_connect);
-        halo = findViewById(R.id.bn_halo);
-        power = findViewById(R.id.bn_power);
+        rocket = findViewById(R.id.bn_connect);
+        stars = findViewById(R.id.bn_stars);
+        hint = findViewById(R.id.bn_hint);
 
-        connectBtn.setOnClickListener(v -> onConnectClicked());
+        rocket.setOnClickListener(v -> {
+            v.animate().scaleX(0.93f).scaleY(0.93f).setDuration(90)
+                    .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(160).start()).start();
+            onConnectClicked();
+        });
         findViewById(R.id.bn_server_card).setOnClickListener(v ->
                 startActivityForResult(new Intent(this, CountryActivity.class), REQ_COUNTRY));
         findViewById(R.id.bn_apps_card).setOnClickListener(v ->
@@ -213,7 +217,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         t.setPadding(p, p / 2, p, 0);
         t.setTextColor(getColor(R.color.bn_text));
         t.setTextSize(14);
-        t.setText("BiruNet VPN menggunakan VpnService Android untuk membina terowong VPN yang DISULITKAN "
+        t.setText("Glo VPN menggunakan VpnService Android untuk membina terowong VPN yang DISULITKAN "
                 + "dari telefon anda ke server VPN pilihan anda, supaya laman web melihat IP dan negara server.\n\n"
                 + "• Server percuma disediakan oleh projek VPN Gate (Universiti Tsukuba, Jepun) dan sukarelawan — "
                 + "mereka menerima IP anda dan mungkin menyimpan log sambungan.\n"
@@ -289,7 +293,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
                             break;
                         case "Kongsi app":
                             Intent s = new Intent(Intent.ACTION_SEND).setType("text/plain")
-                                    .putExtra(Intent.EXTRA_TEXT, "BiruNet VPN – VPN percuma banyak negara: https://play.google.com/store/apps/details?id=" + getPackageName());
+                                    .putExtra(Intent.EXTRA_TEXT, "Glo VPN – VPN percuma banyak negara: https://play.google.com/store/apps/details?id=" + getPackageName());
                             startActivity(Intent.createChooser(s, "Kongsi"));
                             break;
                         case "Nilai app di Google Play":
@@ -298,7 +302,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
                         case "Hubungi kami":
                             try {
                                 startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:appsxsoftdev@gmail.com"))
-                                        .putExtra(Intent.EXTRA_SUBJECT, "BiruNet VPN"));
+                                        .putExtra(Intent.EXTRA_SUBJECT, "Glo VPN"));
                             } catch (Exception ignored) {
                             }
                             break;
@@ -316,7 +320,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         } catch (Exception ignored) {
         }
         new android.app.AlertDialog.Builder(this)
-                .setTitle("BiruNet VPN " + v)
+                .setTitle("Glo VPN " + v)
                 .setMessage("VPN percuma untuk tukar lokasi ke negara lain.\n\n"
                         + "Server: projek akademik VPN Gate, Universiti Tsukuba (Jepun).\n"
                         + "Enjin VPN: OpenVPN for Android (ics-openvpn), lesen GNU GPL v2.\n"
@@ -358,7 +362,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
                 String msg = u.optString("message");
                 android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this)
                         .setTitle("Versi baharu tersedia")
-                        .setMessage(TextUtils.isEmpty(msg) ? "Sila kemas kini BiruNet VPN untuk ciri dan server terbaik." : msg)
+                        .setMessage(TextUtils.isEmpty(msg) ? "Sila kemas kini Glo VPN untuk ciri dan server terbaik." : msg)
                         .setCancelable(!force)
                         .setPositiveButton("Kemas kini", null);
                 long latest = u.optLong("latestCode");
@@ -556,7 +560,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
                 return;
             }
             ProfileManager.setTemporaryProfile(this, vp);
-            VPNLaunchHelper.startOpenVpn(vp, getBaseContext(), "BiruNet", true);
+            VPNLaunchHelper.startOpenVpn(vp, getBaseContext(), "GloVPN", true);
             ui.removeCallbacks(watchdog);
             ui.postDelayed(watchdog, WATCHDOG_MS);
         } catch (Exception e) {
@@ -568,7 +572,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         ConfigParser cp = new ConfigParser();
         cp.parseConfig(new StringReader(s.config()));
         VpnProfile vp = cp.convertProfile();
-        vp.mName = "BiruNet " + s.countryLong;
+        vp.mName = "Glo VPN " + s.countryLong;
 
         // VPN Gate (SoftEther) servers use classic CBC ciphers without negotiation.
         if (TextUtils.isEmpty(vp.mCipher)) vp.mCipher = "AES-128-CBC";
@@ -744,9 +748,10 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         switch (s) {
             case IDLE:
                 status.setTextColor(getColor(R.color.bn_text2));
-                connectBtn.setBackgroundResource(R.drawable.bn_btn_off);
-                power.setAlpha(0.6f);
-                stopPulse();
+                rocket.setState(com.glo.vpn.RocketView.IDLE);
+                stars.setMode(0);
+                hint.setText("TEKAN ROKET UNTUK SAMBUNG");
+                hint.setTextColor(getColor(R.color.bn_blue_light));
                 prefs.edit().putLong("since", 0).apply();
                 MockLocationService.stop(this);
                 ui.postDelayed(this::updateGpsUi, 500);
@@ -757,43 +762,21 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
                 break;
             case CONNECTING:
                 status.setTextColor(getColor(R.color.bn_orange));
-                connectBtn.setBackgroundResource(R.drawable.bn_btn_off);
-                power.setAlpha(1f);
-                startPulse();
+                rocket.setState(com.glo.vpn.RocketView.CONNECTING);
+                stars.setMode(1);
+                hint.setText("ENJIN DIHIDUPKAN…  TEKAN UNTUK BATAL");
+                hint.setTextColor(getColor(R.color.bn_orange));
                 break;
             case CONNECTED:
                 status.setTextColor(getColor(R.color.bn_green));
-                connectBtn.setBackgroundResource(R.drawable.bn_btn_on);
-                power.setAlpha(1f);
-                stopPulse();
-                halo.setAlpha(0.35f);
-                halo.setScaleX(1f);
-                halo.setScaleY(1f);
+                rocket.setState(com.glo.vpn.RocketView.CONNECTED);
+                stars.setMode(2);
+                hint.setText("🚀 TERBANG!  TEKAN UNTUK PUTUSKAN");
+                hint.setTextColor(getColor(R.color.bn_cyan));
                 break;
         }
     }
 
-    private void startPulse() {
-        if (pulse != null) return;
-        ObjectAnimator sx = ObjectAnimator.ofFloat(halo, "scaleX", 0.82f, 1.05f);
-        ObjectAnimator sy = ObjectAnimator.ofFloat(halo, "scaleY", 0.82f, 1.05f);
-        ObjectAnimator a = ObjectAnimator.ofFloat(halo, "alpha", 0.9f, 0f);
-        for (ObjectAnimator o : new ObjectAnimator[]{sx, sy, a}) {
-            o.setRepeatCount(ValueAnimator.INFINITE);
-            o.setDuration(1300);
-        }
-        pulse = new AnimatorSet();
-        pulse.playTogether(sx, sy, a);
-        pulse.start();
-    }
-
-    private void stopPulse() {
-        if (pulse != null) {
-            pulse.cancel();
-            pulse = null;
-        }
-        halo.setAlpha(0f);
-    }
 
     // ------------------------------------------------------------------ public IP / location
 
@@ -874,7 +857,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
                 .setTitle("Aktifkan lokasi GPS ikut VPN")
                 .setMessage("Android hanya benarkan app yang dipilih sebagai \"Mock location app\".\n\n"
                         + "1. Tetapan → Perihal telefon → tekan \"Nombor binaan\" (Build number) 7 kali untuk buka Developer Options.\n"
-                        + "2. Tetapan → Developer Options (Pilihan pembangun) → \"Select mock location app\" → pilih BiruNet VPN.\n"
+                        + "2. Tetapan → Developer Options (Pilihan pembangun) → \"Select mock location app\" → pilih Glo VPN.\n"
                         + "3. Kembali ke sini dan hidupkan semula Lokasi GPS ikut VPN.\n\n"
                         + "Tip: matikan dan hidupkan semula Lokasi telefon jika app lain masih tunjuk lokasi lama.")
                 .setPositiveButton("Buka Developer Options", (d, w) -> {
@@ -910,7 +893,7 @@ public class MainActivity extends Activity implements VpnStatus.StateListener, V
         HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
         c.setConnectTimeout(8000);
         c.setReadTimeout(8000);
-        c.setRequestProperty("User-Agent", "BiruNetVPN/1.0");
+        c.setRequestProperty("User-Agent", "GloVPN/1.0");
         try (InputStream in = c.getInputStream()) {
             ByteArrayOutputStream bo = new ByteArrayOutputStream();
             byte[] b = new byte[4096];

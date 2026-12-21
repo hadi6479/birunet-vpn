@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="BiruNet" parent="android:Theme.Material.NoActionBar">
+    <style name="GloVPN" parent="android:Theme.Material.NoActionBar">
         <item name="android:colorPrimary">@color/bn_bg</item>
         <item name="android:colorPrimaryDark">@color/bn_bg</item>
         <item name="android:colorAccent">@color/bn_blue</item>
@@ -9,9 +9,9 @@
         <item name="android:navigationBarColor">@color/bn_bg</item>
         <item name="android:textColorPrimary">@color/bn_text</item>
         <item name="android:textColorSecondary">@color/bn_text2</item>
-        <item name="android:alertDialogTheme">@style/BiruNet.Dialog</item>
+        <item name="android:alertDialogTheme">@style/GloVPN.Dialog</item>
     </style>
-    <style name="BiruNet.Dialog" parent="android:Theme.Material.Dialog.Alert">
+    <style name="GloVPN.Dialog" parent="android:Theme.Material.Dialog.Alert">
         <item name="android:colorAccent">@color/bn_blue_light</item>
         <item name="android:background">@color/bn_card</item>
     </style>

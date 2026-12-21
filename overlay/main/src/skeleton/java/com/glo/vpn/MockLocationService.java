@@ -1,4 +1,4 @@
-package com.birunet.vpn;
+package com.glo.vpn;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -28,8 +28,8 @@ import de.blinkt.openvpn.R;
  */
 public class MockLocationService extends Service {
 
-    public static final String ACTION_START = "com.birunet.vpn.MOCK_START";
-    public static final String ACTION_STOP = "com.birunet.vpn.MOCK_STOP";
+    public static final String ACTION_START = "com.glo.vpn.MOCK_START";
+    public static final String ACTION_STOP = "com.glo.vpn.MOCK_STOP";
     public static final String EXTRA_LAT = "lat";
     public static final String EXTRA_LON = "lon";
     public static final String EXTRA_PLACE = "place";

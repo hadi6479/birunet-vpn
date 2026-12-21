@@ -1,4 +1,4 @@
-# BiruNet VPN
+# Glo VPN
 
 App VPN Android percuma (tema biru-hitam) untuk tukar lokasi/IP ke negara lain.
 
@@ -12,13 +12,13 @@ App VPN Android percuma (tema biru-hitam) untuk tukar lokasi/IP ke negara lain.
 ## Iklan & panel admin
 AdMob + Facebook (Meta Audience Network) banner (bawah skrin utama) dan interstitial (selepas VPN bersambung, setiap N sambungan + tempoh rehat), dikawal oleh **panel admin tersembunyi** – sama seperti TV Malaysia FreeView / Ovix Player:
 
-1. Di skrin utama, tekan tajuk **BiruNet VPN** 7 kali dengan cepat.
+1. Di skrin utama, tekan tajuk **Glo VPN** 7 kali dengan cepat.
 2. Log masuk dengan akaun admin Firebase yang sama.
 3. Ubah tetapan → **SIMPAN UNTUK SEMUA PENGGUNA**.
 
 Admin boleh tetapkan: iklan on/off, mod ujian, rangkaian (AdMob / Facebook / kedua-dua, bergilir/rawak/utama dulu), unit ID, interstitial setiap N sambungan + rehat, interstitial semasa buka app, gesaan / **paksa kemas kini**, notis sekali.
 
-**Firebase (sekali sahaja):** Firebase console › Realtime Database › Rules → tambah blok `birunet` (lihat `firebase/database.rules.json`) dengan UID admin yang sama → **Publish**.
+**Firebase (sekali sahaja):** Firebase console › Realtime Database › Rules → tambah blok `glovpn` (lihat `firebase/database.rules.json`) dengan UID admin yang sama → **Publish**.
 
 ## Google Play
 - Persetujuan VPN (prominent disclosure) dipapar semasa app dibuka kali pertama; borang persetujuan Google (GDPR/UMP) sebelum iklan dimuat.

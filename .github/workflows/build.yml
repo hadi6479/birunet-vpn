@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - name: Checkout BiruNet VPN
+      - name: Checkout Glo VPN
         uses: actions/checkout@v7
 
       - name: Checkout OpenVPN engine (ics-openvpn)
@@ -36,7 +36,7 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Apply BiruNet UI
+      - name: Apply Glo VPN UI
         env:
           ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
           VERSION_CODE: ${{ github.run_number }}
@@ -76,20 +76,20 @@ jobs:
           APK=$(find upstream/main/build/outputs/apk -name "*.apk" | head -n 1)
           AAB=$(find upstream/main/build/outputs/bundle -name "*.aab" | head -n 1)
           echo "Found: $APK $AAB"
-          cp "$APK" "out/BiruNet-VPN-1.0.${{ github.run_number }}.apk"
-          cp "$AAB" "out/BiruNet-VPN-1.0.${{ github.run_number }}-GooglePlay.aab"
+          cp "$APK" "out/Glo-VPN-1.0.${{ github.run_number }}.apk"
+          cp "$AAB" "out/Glo-VPN-1.0.${{ github.run_number }}-GooglePlay.aab"
           ls -la out
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BiruNet-VPN-apk
+          name: Glo-VPN-apk
           path: out/*
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: BiruNet VPN 1.0.${{ github.run_number }}
+          name: Glo VPN 1.0.${{ github.run_number }}
           body: "APK untuk pasang terus di telefon; .aab untuk muat naik ke Google Play Console."
           files: out/*

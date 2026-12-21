@@ -1,4 +1,4 @@
-package com.birunet.vpn;
+package com.glo.vpn;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -20,13 +20,13 @@ import java.util.List;
 /**
  * Cloud settings shared by every user (ads, update prompt, notice).
  * The hidden admin panel writes them to Firebase Realtime Database
- * (same project as TV Malaysia FreeView / Live Player / Ovix, node "birunet").
+ * (same project as TV Malaysia FreeView / Live Player / Ovix, node "glovpn").
  */
 public final class Remote {
 
     public static final String DB_URL = "https://tv-malaysia-freeview-default-rtdb.asia-southeast1.firebasedatabase.app";
     public static final String API_KEY = "AIzaSyC-mBni9oTxDjNxnQGXwrXekqwmKYDx21k";
-    public static final String NODE = "birunet";
+    public static final String NODE = "glovpn";
 
     private static final String PREFS = "remote";
     private static final String KEY_CFG = "cfg";

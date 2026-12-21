@@ -1,4 +1,4 @@
-package com.birunet.vpn;
+package com.glo.vpn;
 
 import android.app.Activity;
 import android.content.Context;
@@ -35,7 +35,7 @@ import java.util.List;
  * answered Google's consent form (see MainActivity).
  */
 public final class Ads {
-    private static final String TAG = "BiruNet-Ads";
+    private static final String TAG = "GloVPN-Ads";
     private static final String ADMOB = "admob";
     private static final String META = "meta";
 

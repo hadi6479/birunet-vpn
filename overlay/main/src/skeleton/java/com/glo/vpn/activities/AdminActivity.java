@@ -1,4 +1,4 @@
-package com.birunet.vpn.activities;
+package com.glo.vpn.activities;
 
 import android.app.Activity;
 import android.content.pm.ApplicationInfo;
@@ -21,8 +21,8 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.birunet.vpn.Ads;
-import com.birunet.vpn.Remote;
+import com.glo.vpn.Ads;
+import com.glo.vpn.Remote;
 
 import org.json.JSONObject;
 

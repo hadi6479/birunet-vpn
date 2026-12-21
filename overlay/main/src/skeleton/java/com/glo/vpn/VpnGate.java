@@ -1,4 +1,4 @@
-package com.birunet.vpn;
+package com.glo.vpn;
 
 import android.content.Context;
 import android.util.Base64;
@@ -113,7 +113,7 @@ public final class VpnGate {
         HttpURLConnection con = (HttpURLConnection) new URL(u).openConnection();
         con.setConnectTimeout(12000);
         con.setReadTimeout(25000);
-        con.setRequestProperty("User-Agent", "BiruNetVPN/1.0");
+        con.setRequestProperty("User-Agent", "GloVPN/1.0");
         try {
             if (con.getResponseCode() != 200) return null;
             try (InputStream in = con.getInputStream()) {

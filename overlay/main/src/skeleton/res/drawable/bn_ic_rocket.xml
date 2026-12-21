@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- glow ring -->
+    <path android:fillColor="#00000000" android:strokeColor="#1E7BFF" android:strokeWidth="3"
+        android:pathData="M54,22 a32,32 0,1 0,0.01 0" />
+    <path android:fillColor="#00000000" android:strokeColor="#00D1FF" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M30,40 A32,32 0,0 1,54 22" />
+    <!-- flame -->
+    <path android:fillColor="#FFB020" android:pathData="M48,66 Q49,78 54,86 Q59,78 60,66 Z" />
+    <path android:fillColor="#FFE066" android:pathData="M51,66 Q52,74 54,79 Q56,74 57,66 Z" />
+    <!-- fins -->
+    <path android:fillColor="#1E7BFF" android:pathData="M47,52 L39,66 L47,63 Z M61,52 L69,66 L61,63 Z" />
+    <!-- body -->
+    <path android:fillColor="#FFFFFF" android:pathData="M54,30 C62,36 62,54 59,66 L49,66 C46,54 46,36 54,30 Z" />
+    <!-- nose -->
+    <path android:fillColor="#00D1FF" android:pathData="M54,30 C58,33 60,37 61,40 L47,40 C48,37 50,33 54,30 Z" />
+    <!-- window -->
+    <path android:fillColor="#0A1224" android:pathData="M54,44 m-4.5,0 a4.5,4.5 0,1 0,9 0 a4.5,4.5 0,1 0,-9 0" />
+    <path android:fillColor="#7FE9FF" android:pathData="M54,44 m-3,0 a3,3 0,1 0,6 0 a3,3 0,1 0,-6 0" />
+</vector>

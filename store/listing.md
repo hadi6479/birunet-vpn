@@ -1,6 +1,6 @@
-# Google Play – BiruNet VPN
+# Google Play – Glo VPN
 
-**App name:** BiruNet VPN – Free Fast VPN
+**App name:** Glo VPN – Free Fast VPN
 **Category:** Tools · **Ads:** Yes · **Price:** Free
 **Privacy policy URL:** https://hadi6479.github.io/birunet-vpn/#privacy (enable GitHub Pages: Settings › Pages › Branch `main`, folder `/docs`)
 
@@ -8,7 +8,7 @@
 Free VPN with many countries. Fast mode keeps your other apps at full speed.
 
 ## Full description
-BiruNet VPN is a free, simple VPN to change your IP location to other countries.
+Glo VPN is a free, simple VPN to change your IP location to other countries.
 
 • Many countries, free – public servers from the VPN Gate academic project (University of Tsukuba, Japan)
 • Fastest (Auto) – tests servers from your phone and picks the quickest one
@@ -38,5 +38,5 @@ BiruNet VPN is a free, simple VPN to change your IP location to other countries.
 ## Before the first upload
 1. Add the 4 signing secrets (see README) → push → use the `.aab` from the Release.
 2. AdMob: create the app in AdMob → put the App ID in repo variable `ADMOB_APP_ID` (Settings › Secrets and variables › Actions › Variables) → push to rebuild.
-3. Admin panel: tap **BiruNet VPN** title 7× → sign in → enter unit IDs → turn Test mode OFF → SAVE.
-4. Firebase rules: add the `birunet` block (firebase/database.rules.json) → Publish.
+3. Admin panel: tap **Glo VPN** title 7× → sign in → enter unit IDs → turn Test mode OFF → SAVE.
+4. Firebase rules: add the `glovpn` block (firebase/database.rules.json) → Publish.

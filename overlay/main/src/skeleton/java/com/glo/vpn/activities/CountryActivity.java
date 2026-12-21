@@ -1,4 +1,4 @@
-package com.birunet.vpn.activities;
+package com.glo.vpn.activities;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -15,7 +15,7 @@ import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
 
-import com.birunet.vpn.VpnGate;
+import com.glo.vpn.VpnGate;
 
 import java.util.ArrayList;
 import java.util.List;
