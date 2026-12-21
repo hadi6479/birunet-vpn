@@ -1,11 +1,11 @@
 # Google Play – Glo VPN
 
-**App name:** Glo VPN – Free Fast VPN
+**App name (30):** Glo VPN – Fast Free VPN
 **Category:** Tools · **Ads:** Yes · **Price:** Free
 **Privacy policy URL:** https://hadi6479.github.io/birunet-vpn/#privacy (enable GitHub Pages: Settings › Pages › Branch `main`, folder `/docs`)
 
 ## Short description (80)
-Free VPN with many countries. Fast mode keeps your other apps at full speed.
+Free VPN, many countries. One tap to change your location. Fast & simple.
 
 ## Full description
 Glo VPN is a free, simple VPN to change your IP location to other countries.
@@ -16,7 +16,8 @@ Glo VPN is a free, simple VPN to change your IP location to other countries.
 • Fast mode (split tunnel) – choose which apps use the VPN; other apps keep your normal speed
 • Shows your current IP and country, live speed and connection time
 • Optional: match your GPS location to the VPN country (requires Developer Options › Mock location app)
-• Dark blue-black design
+• Rocket connect button and dark blue-black design
+• 6 languages: English, Bahasa Melayu, Bahasa Indonesia, Thai, Vietnamese, Spanish
 
 **VPN disclosure:** This app uses Android's VpnService to create an encrypted (OpenVPN) tunnel from your device to the VPN server you select. Its core function is to route your traffic through that server so websites see the server's IP address and country. We do not collect, log or sell your browsing activity and we do not use the VPN to modify ad traffic of other apps. Free servers are operated by the VPN Gate project and volunteers.
 
@@ -40,3 +41,11 @@ Glo VPN is a free, simple VPN to change your IP location to other countries.
 2. AdMob: create the app in AdMob → put the App ID in repo variable `ADMOB_APP_ID` (Settings › Secrets and variables › Actions › Variables) → push to rebuild.
 3. Admin panel: tap **Glo VPN** title 7× → sign in → enter unit IDs → turn Test mode OFF → SAVE.
 4. Firebase rules: add the `glovpn` block (firebase/database.rules.json) → Publish.
+
+## Graphics (in this folder)
+- App icon 512×512: `icon-512.png`
+- Feature graphic 1024×500: `feature-1024x500.png`
+- Phone screenshots (min 2, 1080×1920 or larger): take on the phone – home screen (connected, rocket flying), country list, fast mode, menu/language.
+
+## Release notes (v1.0.7)
+First release: free VPN servers in many countries, Fastest (Auto), fast mode (split tunnel), GPS location matching, 6 languages.
