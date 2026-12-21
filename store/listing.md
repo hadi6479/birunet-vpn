@@ -1,6 +1,6 @@
 # Google Play – Glo VPN
 
-**App name (30):** Glo VPN – Fast Free VPN
+**App name (≤30, no "free"):** Glo VPN - Fast & Secure Proxy
 **Category:** Tools · **Ads:** Yes · **Price:** Free
 **Privacy policy URL:** https://hadi6479.github.io/birunet-vpn/#privacy (enable GitHub Pages: Settings › Pages › Branch `main`, folder `/docs`)
 
