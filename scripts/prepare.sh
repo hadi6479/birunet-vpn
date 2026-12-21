@@ -18,6 +18,8 @@ sed -i -E "s/^( *)versionName = \"[^\"]*\"/\1versionName = \"$VERSION_NAME\"/" "
 sed -i -E "0,/^( *)lint \{/s//\1lint {\n\1    abortOnError = false\n\1    checkReleaseBuilds = false/" "$G"
 
 sed -i "/versionNameSuffix = \"-o2\"/d" "$G"
+# Google Play automatic protection needs minSdk 24+
+sed -i -E "s/^( *)minSdk = [0-9]+/\1minSdk = 24/" "$G"
 
 # 3. Ads (AdMob + Meta) and Google consent SDK for the Glo VPN UI only
 cat >> "$G" <<'DEPS'
@@ -33,4 +35,4 @@ DEPS
 ADMOB_APP_ID="${ADMOB_APP_ID:-ca-app-pub-3940256099942544~3347511713}"
 sed -i "s#__ADMOB_APP_ID__#$ADMOB_APP_ID#" "$UP/main/src/skeleton/AndroidManifest.xml"
 
-grep -n "applicationId\|versionCode\|versionName\|abortOnError" "$G"
+grep -n "applicationId\|versionCode\|versionName\|abortOnError\|minSdk" "$G"
